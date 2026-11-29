@@ -1,6 +1,6 @@
 # Setup and execution
 
-Run commands from the repository/workspace root. The project began as a documents-only workspace; its source is now versioned in the private [HydroRover AI repository](https://github.com/Blitzz21/hydrorover-ai).
+Run commands from the repository/workspace root. The project began as a documents-only workspace; its source is now versioned in the public [HydroRover AI repository](https://github.com/Blitzz21/hydrorover-ai).
 
 ## Windows development
 
