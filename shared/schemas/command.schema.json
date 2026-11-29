@@ -1,0 +1,97 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1,
+      "default": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "type": {
+      "const": "command",
+      "default": "command",
+      "title": "Type",
+      "type": "string"
+    },
+    "command": {
+      "enum": [
+        "START_MISSION",
+        "PAUSE_MISSION",
+        "RESUME_MISSION",
+        "STOP_MISSION",
+        "CONTINUE",
+        "CALIBRATE_LINE",
+        "SET_SPEED",
+        "GET_STATUS",
+        "HEARTBEAT"
+      ],
+      "title": "Command",
+      "type": "string"
+    },
+    "command_id": {
+      "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+      "title": "Command Id",
+      "type": "string"
+    },
+    "boot_id": {
+      "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+      "title": "Boot Id",
+      "type": "string"
+    },
+    "seq": {
+      "maximum": 4294967295,
+      "minimum": 1,
+      "title": "Seq",
+      "type": "integer"
+    },
+    "expires_at_ms": {
+      "maximum": 4294967295,
+      "minimum": 0,
+      "title": "Expires At Ms",
+      "type": "integer"
+    },
+    "mission_id": {
+      "default": "",
+      "maxLength": 64,
+      "pattern": "^[a-zA-Z0-9_-]*$",
+      "title": "Mission Id",
+      "type": "string"
+    },
+    "station_id": {
+      "default": "",
+      "maxLength": 64,
+      "pattern": "^[a-zA-Z0-9_-]*$",
+      "title": "Station Id",
+      "type": "string"
+    },
+    "visit": {
+      "default": 0,
+      "maximum": 1000000,
+      "minimum": 0,
+      "title": "Visit",
+      "type": "integer"
+    },
+    "speed": {
+      "default": 0.2,
+      "maximum": 0.5,
+      "minimum": 0,
+      "title": "Speed",
+      "type": "number"
+    }
+  },
+  "required": [
+    "version",
+    "type",
+    "command",
+    "command_id",
+    "boot_id",
+    "seq",
+    "expires_at_ms",
+    "mission_id",
+    "station_id",
+    "visit",
+    "speed"
+  ],
+  "title": "Command",
+  "type": "object"
+}

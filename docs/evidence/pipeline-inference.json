@@ -1,0 +1,30 @@
+{
+  "model_id": "zakyazda/lettuce_leaf_disease",
+  "model_version": "8df0fb2f9b43b630625070a1d28acd10b44af1c0",
+  "simulated": false,
+  "outcome": "uncertain",
+  "predicted_class": null,
+  "inference_time_ms": 2678.66999999751,
+  "predictions": [
+    {
+      "label": "Powdery_mildew_on_lettuce",
+      "confidence": 0.2145007997751236,
+      "xyxy": [
+        732.2061767578125,
+        0.0,
+        1161.589111328125,
+        216.3154296875
+      ]
+    },
+    {
+      "label": "Lettuce Mosaic Virus",
+      "confidence": 0.12058183550834656,
+      "xyxy": [
+        968.6828002929688,
+        0.0,
+        1320.0,
+        1636.9027099609375
+      ]
+    }
+  ]
+}

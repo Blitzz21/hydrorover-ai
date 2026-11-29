@@ -1,0 +1,39 @@
+{
+  "development_date": "2026-11-16",
+  "physical_hardware_tested": false,
+  "python_tests_passed": 19,
+  "native_scenarios_passed": 18,
+  "esp32_compile_succeeded": true,
+  "actual_model_api_smoke": {
+    "movement": "simulated; no hardware connected",
+    "capture": "file adapter copying the supplied photo; not live cameras",
+    "inference": "actual pretrained YOLOv8m checkpoint on Windows CPU",
+    "model_id": "zakyazda/lettuce_leaf_disease",
+    "revision": "8df0fb2f9b43b630625070a1d28acd10b44af1c0",
+    "source_image_sha256": "1bb9aa2ec5b513a1b57254343b137be4770bacad68d3529f2d45258efd139907",
+    "scan_count": 2,
+    "sides": [
+      "left",
+      "right"
+    ],
+    "outcomes": [
+      "uncertain",
+      "uncertain"
+    ],
+    "plant_ids": [
+      null,
+      null
+    ],
+    "gps_fix_valid": [
+      false,
+      false
+    ],
+    "inference_times_ms": [
+      132.23440000001574,
+      1806.8521000022884
+    ],
+    "uncertainty_held_movement": true,
+    "explicit_review_continued_simulation": true,
+    "validation": false
+  }
+}

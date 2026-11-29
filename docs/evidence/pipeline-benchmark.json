@@ -1,0 +1,25 @@
+{
+  "host": "Windows-11-10.0.26200-SP0",
+  "processor": "AMD64 Family 23 Model 113 Stepping 0, AuthenticAMD",
+  "python": "3.12.14",
+  "model_id": "zakyazda/lettuce_leaf_disease",
+  "model_version": "8df0fb2f9b43b630625070a1d28acd10b44af1c0",
+  "image": "docs\\820552296_1837474557426235_305959623964092689_n.jpg",
+  "image_sha256": "1bb9aa2ec5b513a1b57254343b137be4770bacad68d3529f2d45258efd139907",
+  "simulated": false,
+  "cold_ms": 1818.9147999983106,
+  "attempted_warm_runs": 5,
+  "failures": 0,
+  "failure_rate": 0.0,
+  "warm_ms": [
+    146.74969999759924,
+    148.69929999986198,
+    148.13829999911832,
+    237.28100000153063,
+    164.82879999966826
+  ],
+  "median_ms": 148.69929999986198,
+  "note": "Host measurements, not automatically Raspberry Pi results. Includes model preprocessing and postprocessing; excludes capture and disk I/O.",
+  "image_size": 480,
+  "confidence_policy": "Raw detections at 0.10; application reporting threshold 0.65"
+}

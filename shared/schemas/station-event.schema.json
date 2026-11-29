@@ -1,0 +1,45 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "boot_id": {
+      "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+      "title": "Boot Id",
+      "type": "string"
+    },
+    "mission_id": {
+      "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+      "title": "Mission Id",
+      "type": "string"
+    },
+    "station_id": {
+      "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+      "title": "Station Id",
+      "type": "string"
+    },
+    "visit": {
+      "minimum": 1,
+      "title": "Visit",
+      "type": "integer"
+    },
+    "state": {
+      "const": "WAITING_FOR_SCAN",
+      "title": "State",
+      "type": "string"
+    },
+    "motors_enabled": {
+      "const": false,
+      "title": "Motors Enabled",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "boot_id",
+    "mission_id",
+    "station_id",
+    "visit",
+    "state",
+    "motors_enabled"
+  ],
+  "title": "StationEvent",
+  "type": "object"
+}

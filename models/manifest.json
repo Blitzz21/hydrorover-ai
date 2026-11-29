@@ -1,0 +1,10 @@
+{
+  "id": "zakyazda/lettuce_leaf_disease",
+  "revision": "8df0fb2f9b43b630625070a1d28acd10b44af1c0",
+  "url": "https://huggingface.co/zakyazda/lettuce_leaf_disease/resolve/8df0fb2f9b43b630625070a1d28acd10b44af1c0/best.pt",
+  "sha256": "a4e6d9d16ca8af1c879370d1771d13970761cbf82479f6a2124c77b671e5133c",
+  "bytes": 155684765,
+  "local_path": "models/research/lettuce_leaf_disease/best.pt",
+  "role": "research-only symptom detector; no healthy class",
+  "license_status": "Uploader card says MIT; embedded checkpoint says AGPL-3.0. Resolve provenance before redistribution."
+}

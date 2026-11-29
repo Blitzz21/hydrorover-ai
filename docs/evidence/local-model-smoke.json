@@ -1,0 +1,83 @@
+{
+  "model_id": "zakyazda/lettuce_leaf_disease",
+  "revision": "8df0fb2f9b43b630625070a1d28acd10b44af1c0",
+  "sha256": "a4e6d9d16ca8af1c879370d1771d13970761cbf82479f6a2124c77b671e5133c",
+  "names": {
+    "0": "Bacterial",
+    "1": "Downy_mildew_on_lettuce",
+    "2": "Lettuce Mosaic Virus",
+    "3": "Powdery_mildew_on_lettuce",
+    "4": "Septoria_Blight_on_lettuce"
+  },
+  "parameters": 25859215,
+  "train_args": {
+    "model": "yolov8m.pt",
+    "imgsz": 480,
+    "epochs": 100
+  },
+  "stored_metrics_unverified": {
+    "metrics/precision(B)": 0.95344,
+    "metrics/recall(B)": 0.89786,
+    "metrics/mAP50(B)": 0.93881,
+    "metrics/mAP50-95(B)": 0.82634,
+    "val/box_loss": 0.58849,
+    "val/cls_loss": 0.51707,
+    "val/dfl_loss": 0.76573,
+    "fitness": 0.82634
+  },
+  "checkpoint_version": "8.3.253",
+  "checkpoint_license": "AGPL-3.0 (https://ultralytics.com/license)",
+  "python": "3.12.14",
+  "host": "Windows-11-10.0.26200-SP0",
+  "processor": "AMD64 Family 23 Model 113 Stepping 0, AuthenticAMD",
+  "load_ms": 993.5225000008359,
+  "image": "docs/820552296_1837474557426235_305959623964092689_n.jpg",
+  "runs": [
+    {
+      "run": 0,
+      "total_ms": 7776.67,
+      "speed": {
+        "preprocess": 7.3994999984279275,
+        "inference": 241.5067000001727,
+        "postprocess": 4.105200001504272
+      },
+      "detections": [
+        {
+          "name": "Powdery_mildew_on_lettuce",
+          "class": 3,
+          "confidence": 0.59553,
+          "box": {
+            "x1": 762.67004,
+            "y1": 3.64452,
+            "x2": 1155.61096,
+            "y2": 179.65886
+          }
+        }
+      ]
+    },
+    {
+      "run": 1,
+      "total_ms": 225.63,
+      "speed": {
+        "preprocess": 1.9983000020147301,
+        "inference": 196.80719999814755,
+        "postprocess": 0.8819999966362957
+      },
+      "detections": [
+        {
+          "name": "Powdery_mildew_on_lettuce",
+          "class": 3,
+          "confidence": 0.59553,
+          "box": {
+            "x1": 762.67004,
+            "y1": 3.64452,
+            "x2": 1155.61096,
+            "y2": 179.65886
+          }
+        }
+      ]
+    }
+  ],
+  "validation": false,
+  "note": "Execution smoke test on user tray photo, no ground truth, not a Raspberry Pi benchmark."
+}

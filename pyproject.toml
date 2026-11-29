@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hydrorover-ai"
+version = "0.1.0"
+description = "HydroRover inference and mission integration prototype"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+  "fastapi==0.163.1", "uvicorn==0.40.0", "pydantic==2.14.3",
+  "Pillow==13.0.0", "httpx==0.28.1", "pyserial==3.5"
+]
+
+[project.optional-dependencies]
+model = ["ultralytics==8.4.215"]
+cloud = ["inference-sdk==1.8.5"]
+gps = ["pynmea2==1.19.0"]
+test = ["pytest==9.0.3"]
+
+[project.scripts]
+hydrorover = "app.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["services/rover-api"]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["services/rover-api/tests"]
+pythonpath = ["services/rover-api"]
