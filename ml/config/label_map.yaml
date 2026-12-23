@@ -1,0 +1,69 @@
+# How labels in the source datasets map to HydroRover classes (see taxonomy.yaml).
+#
+# Source labels are lower-cased and every run of non-letters becomes one space before matching,
+# so "Downy_Mildew", "downy-mildew" and "Downy Mildew" all become "downy mildew".
+# Rules are checked top to bottom; the first rule whose words ALL appear in the label wins.
+#
+# Only map a label to a specific disease when the source label names that disease.
+# A broad label ("Fungal", "Bacterial", "Viral") maps to an *_unspecified / *_like class.
+# Labels that are not a lettuce condition are dropped (class: DROP) and listed in the report.
+# Labels no rule matches go to unknown_needs_review and are NOT used for training.
+
+rules:
+  - { match: [weed],                 class: DROP,                          note: "Not lettuce" }
+  - { match: [background],           class: DROP,                          note: "Not lettuce" }
+  - { match: [unlabeled],            class: unknown_needs_review,          note: "Source says unlabeled" }
+  - { match: [unlabelled],           class: unknown_needs_review,          note: "Source says unlabeled" }
+  - { match: [healthy],              class: healthy }
+  - { match: [downy],                class: downy_mildew }
+  - { match: [powdery],              class: powdery_mildew }
+  - { match: [septoria],             class: septoria_leaf_spot,            note: "Source calls it Septoria blight/spot; visual label" }
+  - { match: [gray, mold],           class: gray_mold }
+  - { match: [grey, mold],           class: gray_mold }
+  - { match: [botrytis],             class: gray_mold }
+  - { match: [sclerotinia],          class: white_mold }
+  - { match: [white, mold],          class: white_mold }
+  - { match: [rhizoctonia],          class: rhizoctonia_related }
+  - { match: [bottom, rot],          class: bottom_rot }
+  - { match: [anthracnose],          class: anthracnose }
+  - { match: [cercospora],           class: cercospora_leaf_spot }
+  - { match: [alternaria],           class: alternaria_leaf_spot }
+  - { match: [fusarium],             class: fusarium_wilt }
+  - { match: [verticillium],         class: verticillium_wilt }
+  - { match: [bacterial, spot],      class: bacterial_leaf_spot }
+  - { match: [soft, rot],            class: bacterial_soft_rot }
+  - { match: [big, vein],            class: lettuce_big_vein }
+  - { match: [mosaic],               class: viral_mosaic_like,             note: "Mosaic symptoms; the virus is not lab-confirmed" }
+  - { match: [viral],                class: viral_mosaic_like,             note: "Broad 'viral' label" }
+  - { match: [virus],                class: viral_mosaic_like,             note: "Broad 'virus' label" }
+  - { match: [tipburn],              class: tipburn }
+  - { match: [tip, burn],            class: tipburn }
+  - { match: [aphid],                class: aphid_infestation }
+  - { match: [thrip],                class: thrips_damage }
+  - { match: [miner],                class: leaf_miner_damage }
+  - { match: [caterpillar],          class: caterpillar_damage }
+  - { match: [slug],                 class: slug_damage }
+  - { match: [mite],                 class: spider_mite_damage }
+  - { match: [whitefl],              class: whitefly_infestation }
+  - { match: [flea],                 class: flea_beetle_damage }
+  - { match: [leafhopper],           class: leafhopper_damage }
+  - { match: [nitrogen],             class: nitrogen_deficiency }
+  - { match: [potassium],            class: potassium_deficiency }
+  - { match: [calcium],              class: calcium_deficiency }
+  - { match: [magnesium],            class: magnesium_deficiency }
+  - { match: [phosph],               class: phosphorus_deficiency }
+  - { match: [deficien],             class: nutrient_deficiency_unspecified }
+  - { match: [wilt],                 class: wilt_leaf_blight_unspecified,  note: "Wilt / leaf blight: cause (fungal, bacterial, water) not confirmed" }
+  - { match: [blight],               class: wilt_leaf_blight_unspecified,  note: "Leaf blight: cause not confirmed" }
+  - { match: [bacteria],             class: bacterial_unspecified,         note: "Broad 'bacterial' label" }
+  - { match: [fung],                 class: fungal_unspecified,            note: "Broad 'fungal' label" }
+  - { match: [disease],              class: disease_unspecified,           note: "Source only says diseased" }
+  - { match: [romaine],              class: unknown_needs_review,          note: "Variety name, not a condition" }
+  - { match: [lettuce],              class: unknown_needs_review,          note: "Plant label only, no condition" }
+
+# Classes that are kept in the organized dataset but never trained on: their label does not name a condition.
+not_trainable: [unknown_needs_review, disease_unspecified]
+
+# A class needs at least this many UNIQUE images (after deduplication) to be trained.
+# Smaller classes stay in the dataset and are reported as "insufficient data".
+min_images_per_class: 40

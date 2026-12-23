@@ -1,0 +1,91 @@
+# HydroRover AI target conditions.
+# These are TARGET categories, not a claim that images exist for them.
+# build_dataset.py reports, for every class here, how many verified images were found (often zero).
+#
+# Each class: slug -> display name. The group is the folder it lives in.
+# Classes ending in "_unspecified" or "_like" are visual-symptom classes: the source dataset only
+# gave a broad label, so the specific pathogen is NOT confirmed.
+
+groups:
+  healthy:
+    healthy: Healthy lettuce
+
+  fungal:
+    downy_mildew: Downy mildew
+    powdery_mildew: Powdery mildew
+    gray_mold: Gray mold (Botrytis)
+    white_mold: White mold (Sclerotinia)
+    bottom_rot: Bottom rot (Rhizoctonia)
+    lettuce_drop: Lettuce drop (Sclerotinia minor)
+    anthracnose: Anthracnose
+    septoria_leaf_spot: Septoria leaf spot
+    cercospora_leaf_spot: Cercospora leaf spot
+    alternaria_leaf_spot: Alternaria leaf spot
+    fusarium_wilt: Fusarium wilt
+    verticillium_wilt: Verticillium wilt
+    pythium_root_rot: Pythium root rot
+    phytophthora_root_crown_rot: Phytophthora root and crown rot
+    rhizoctonia_related: Rhizoctonia-related disease
+    fungal_unspecified: Fungal symptoms (pathogen not specified by source)
+
+  bacterial:
+    bacterial_leaf_spot: Bacterial leaf spot
+    bacterial_soft_rot: Bacterial soft rot
+    bacterial_head_rot: Bacterial head rot
+    bacterial_butt_rot: Bacterial butt rot
+    bacterial_stem_rot: Bacterial stem rot
+    corky_root: Corky root
+    bacterial_unspecified: Bacterial symptoms (pathogen not specified by source)
+
+  viral:
+    lettuce_mosaic_virus: Lettuce mosaic virus (lab-confirmed)
+    lettuce_big_vein: Lettuce big vein
+    cucumber_mosaic_virus: Cucumber mosaic virus
+    turnip_mosaic_virus: Turnip mosaic virus
+    alfalfa_mosaic_virus: Alfalfa mosaic virus
+    tomato_spotted_wilt_virus: Tomato spotted wilt virus
+    impatiens_necrotic_spot_virus: Impatiens necrotic spot virus
+    viral_mosaic_like: Mosaic-like viral symptoms (virus not confirmed)
+
+  nutrient_deficiencies:
+    calcium_deficiency: Calcium deficiency
+    nitrogen_deficiency: Nitrogen deficiency
+    potassium_deficiency: Potassium deficiency
+    magnesium_deficiency: Magnesium deficiency
+    iron_deficiency: Iron deficiency
+    phosphorus_deficiency: Phosphorus deficiency
+    sulfur_deficiency: Sulfur deficiency
+    boron_deficiency: Boron deficiency
+    nutrient_deficiency_unspecified: Nutrient deficiency (nutrient not specified)
+
+  physiological_disorders:
+    tipburn: Tipburn
+    heat_stress: Heat stress
+    cold_injury: Cold injury
+    salinity_stress: Salinity stress
+    water_stress: Water stress
+    sunscald: Sunscald
+    edema: Edema
+
+  pest_damage:
+    aphid_infestation: Aphid infestation
+    thrips_damage: Thrips damage
+    leaf_miner_damage: Leaf miner damage
+    caterpillar_damage: Caterpillar damage
+    slug_damage: Slug damage
+    spider_mite_damage: Spider mite damage
+    whitefly_infestation: Whitefly infestation
+    flea_beetle_damage: Flea beetle damage
+    leafhopper_damage: Leafhopper damage
+
+  physical_damage:
+    physical_damage: Physical or mechanical damage
+
+  unknown:
+    wilt_leaf_blight_unspecified: Wilt or leaf blight (cause not confirmed)
+    disease_unspecified: Diseased, type not given by source
+    unknown_needs_review: Unknown / needs human review
+
+# Viewpoints and severity stages the audit looks for in source labels or metadata.
+viewpoints: [top, side_angled, underside, macro, whole_plant, stem_crown, root]
+severities: [early, moderate, severe]

@@ -1,0 +1,25 @@
+# Dataset sources, from "HydroRover AI – Image Dataset Catalog with Direct URLs".
+# listed_images is what the catalog says; acquire.py records what was actually downloaded.
+
+roboflow:
+  - { name: "Lettuce Disease Classification",           workspace: lettuce-gjt5u,               project: lettuce-disease-uuxm6,             listed_images: 4334, url: "https://universe.roboflow.com/lettuce-gjt5u/lettuce-disease-uuxm6" }
+  - { name: "Lettuce Leaf Disease",                     workspace: test-data-zciea,             project: lettuce-leaf-disease-my74f,        listed_images: 2387, url: "https://universe.roboflow.com/test-data-zciea/lettuce-leaf-disease-my74f" }
+  - { name: "Lettuce Disease Detection",                workspace: lettuce-disease-detection-exfrs, project: lettuce-disease-detection-m4ngm, listed_images: 2329, url: "https://universe.roboflow.com/lettuce-disease-detection-exfrs/lettuce-disease-detection-m4ngm" }
+  - { name: "Lettuce Disease Object Detection",         workspace: cv-tomato-disease,           project: lettuce-disease-auek1,             listed_images: 2132, url: "https://universe.roboflow.com/cv-tomato-disease/lettuce-disease-auek1" }
+  - { name: "Lettuce Diseases Object Detection",        workspace: hebu-come,                   project: lettuce-diseases-qzf3a,            listed_images: 749,  url: "https://universe.roboflow.com/hebu-come/lettuce-diseases-qzf3a" }
+  - { name: "Lettuce Disease Classification (small)",   workspace: lettuce-iyoop,               project: lettuce-disease-cge82,             listed_images: 523,  url: "https://universe.roboflow.com/lettuce-iyoop/lettuce-disease-cge82" }
+  - { name: "Lettuce Leaf Disease Identifier",          workspace: uc-c4uq2,                    project: lettuce-leaf-disease-identifier-xjj02, listed_images: 220, url: "https://universe.roboflow.com/uc-c4uq2/lettuce-leaf-disease-identifier-xjj02" }
+  - { name: "Lettuce Classification",                   workspace: 2g-care-spice,               project: lettuce-classification,            listed_images: 1536, url: "https://universe.roboflow.com/2g-care-spice/lettuce-classification" }
+  - { name: "Alternate Lettuce Disease Dataset",        workspace: leaf-5npig,                  project: lettuce-disease-uuxm6-2pz3s,       listed_images: 4334, url: "https://universe.roboflow.com/leaf-5npig/lettuce-disease-uuxm6-2pz3s" }
+  - { name: "Lettuce Disease Image Model",              workspace: lettuce-dataset-htv4e,       project: lettuce-disease-imagemodel,        listed_images: 86,   url: "https://universe.roboflow.com/lettuce-dataset-htv4e/lettuce-disease-imagemodel" }
+
+# Checked and NOT downloaded: verified on 2026-12-18 that it contains no lettuce.
+excluded:
+  - name: "PlantVillage Dataset"
+    url: "https://github.com/spMohanty/PlantVillage-Dataset"
+    listed_images: 54306
+    reason: >-
+      No lettuce class. Its 38 classes cover apple, blueberry, cherry, corn, grape, orange, peach,
+      bell pepper, potato, raspberry, soybean, squash, strawberry and tomato. Training on it would
+      teach the model other crops' diseases. ImageNet-pretrained weights already give the model
+      general plant/leaf features, so it adds nothing for lettuce.
