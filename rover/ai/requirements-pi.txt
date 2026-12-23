@@ -1,0 +1,6 @@
+# Raspberry Pi 5, Raspberry Pi OS Bookworm (64-bit). Picamera2 comes from apt:  sudo apt install -y python3-picamera2
+# Then, in a venv created with --system-site-packages so it can see Picamera2:
+onnxruntime>=1.20
+numpy>=1.26
+pillow>=10
+requests>=2.31
