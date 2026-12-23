@@ -1,3 +1,4 @@
+# ───────── Rover prototype (Python service, ESP32 firmware, models) ─────────
 .venv/
 .cache/
 .pio/
@@ -11,11 +12,55 @@ __pycache__/
 .env.*
 !.env.example
 !.env.sample
+*.env
 *.pem
 *.key
 *.p12
 *.pfx
-data/
-build/
+/data/
+/build/
 models/research/
 !models/manifest.json
+
+# ───────── Dashboard (.NET) ─────────
+bin/
+obj/
+*.user
+.vs/
+.vscode/
+.idea/
+.github/upgrades/
+
+# Local database (each machine starts blank; delete the file to reset)
+*.db
+*.db-shm
+*.db-wal
+
+# Local secrets / overrides
+appsettings.*.local.json
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Keep the dataset folders in the repo even when empty
+!datasets/**/.gitkeep
+
+# ───────── AI training pipeline (ml/) ─────────
+# The Python environment, the dataset's images and model weights are large and rebuilt by the scripts.
+# The dataset's reports, manifest and config are kept.
+ml/.venv/
+HydroRover_AI_Dataset/raw/
+HydroRover_AI_Dataset/processed/
+HydroRover_AI_Dataset/images/
+HydroRover_AI_Dataset/healthy/
+HydroRover_AI_Dataset/fungal/
+HydroRover_AI_Dataset/bacterial/
+HydroRover_AI_Dataset/viral/
+HydroRover_AI_Dataset/nutrient_deficiencies/
+HydroRover_AI_Dataset/physiological_disorders/
+HydroRover_AI_Dataset/pest_damage/
+HydroRover_AI_Dataset/physical_damage/
+HydroRover_AI_Dataset/unknown/
+HydroRover_AI_Dataset/training/
+HydroRover_AI_Dataset/export/
