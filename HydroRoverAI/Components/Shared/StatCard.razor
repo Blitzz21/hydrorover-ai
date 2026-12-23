@@ -1,0 +1,12 @@
+<div class="stat-card">
+    <div class="stat-top"><span>@Title</span><span class="stat-icon">@if (!string.IsNullOrEmpty(Svg)) {<Icon Name="@Svg" Size="16" />} else {@Icon}</span></div>
+    <div class="stat-value">@Value</div>
+    <div class="stat-foot">@Foot</div>
+</div>
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string Value { get; set; } = "—";
+    [Parameter] public string Icon { get; set; } = "•";
+    [Parameter] public string? Svg { get; set; }
+    [Parameter] public string Foot { get; set; } = "";
+}

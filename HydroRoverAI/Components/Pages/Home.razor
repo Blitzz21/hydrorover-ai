@@ -1,0 +1,227 @@
+@page "/"
+@inject RoverStateService Live
+@inject IRoverService Rover
+@inject IDetectionService Detections
+@inject IAlertService Alerts
+@inject ISettingsService SettingsService
+@inject NavigationManager Nav
+@implements IDisposable
+
+<PageTitle>Overview · HydroRover AI</PageTitle>
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">@DateTime.Now.ToString("dddd, MMMM d, yyyy").ToUpperInvariant() · FARM 01</div>
+        <h1>@Greeting, @operatorName <span class="h1-sprout"><Icon Name="sprout" Size="26" /></span></h1>
+        <p>Here's the latest health snapshot from your hydroponic farm.</p>
+    </div>
+    <a class="btn btn-primary" href="/control"><Icon Name="gamepad" Size="15" /> Control rover</a>
+</div>
+
+<div class="hero-strip">
+    <div>
+        <span class="eyebrow light">ROVER STATUS</span>
+        <h2>HydroRover <StatusBadge Status="S.Status" Text="@Ui.StatusText(S)" CssOverride="@Ui.StatusCss(S)" /></h2>
+        <p>Autonomous lettuce monitoring · @S.NavigationMessage</p>
+    </div>
+    <HydroScene Class="hero-scene" Sun="false" />
+    <div class="hero-metrics">
+        <div><small>BATTERY</small><b>@Ui.Battery(S)</b></div>
+        <div><small>CURRENT STOP</small><b>@Ui.StopName(S)</b></div>
+        <div><small>GPS FIX</small><b>@(!S.Connected ? "—" : S.HasGpsFix ? "VALID" : "NO FIX")</b></div>
+    </div>
+    <div class="hero-actions">
+        @if (S.EmergencyStopActive)
+        {
+            <button class="btn btn-light" @onclick="Rover.ResetEmergencyStopAsync"><Icon Name="refresh" Size="14" /> Reset E-stop</button>
+        }
+        else if (!S.HasActiveMission)
+        {
+            <button class="btn btn-glass" @onclick="Start" disabled="@(busy || !S.Connected)" title="@(S.Connected ? "Start a row sweep" : "The rover is offline")"><Icon Name="play" Size="14" /> Start scan</button>
+        }
+        else if (S.MissionPaused)
+        {
+            <button class="btn btn-glass" @onclick="Rover.ResumeAsync"><Icon Name="play" Size="14" /> Resume</button>
+        }
+        else
+        {
+            <button class="btn btn-glass" @onclick="Rover.PauseAsync"><Icon Name="pause" Size="14" /> Pause</button>
+        }
+    </div>
+</div>
+
+<div class="stats-grid">
+    <StatCard Title="Plants scanned" Value="@stats.Total.ToString("N0")" Svg="lettuce" Foot="@(stats.Total == 0 ? "No detections yet" : "All recorded detections")" />
+    <StatCard Title="Healthy plants" Value="@stats.Healthy.ToString("N0")" Svg="sprout" Foot="@(stats.Total == 0 ? "Waiting for data" : $"{stats.HealthPct:0}% of scanned plants")" />
+    <a class="stat-link" href="/detections?review=pending">
+        <StatCard Title="Potential symptoms" Value="@stats.Symptoms.ToString("N0")" Svg="alert" Foot="@(stats.PendingReview == 0 ? "All reviewed ✓" : $"{stats.PendingReview} need manual review →")" />
+    </a>
+    <StatCard Title="Overall plant health" Value="@(stats.Total == 0 ? "—" : $"{stats.HealthPct:0}%")" Svg="pulse" Foot="@(stats.Total == 0 ? "Waiting for data" : $"{(stats.HealthDelta >= 0 ? "↑" : "↓")} {Math.Abs(stats.HealthDelta):0.0}% vs. previous 7 days")" />
+</div>
+
+<div class="content-grid">
+    <section class="panel">
+        <div class="section-head"><div><h3>Current mission</h3><p>Live autonomous scan progress</p></div><span class="live-label"><i></i> LIVE</span></div>
+        @if (S.HasActiveMission)
+        {
+            <div class="mission-title">
+                <div><b>@S.MissionName</b><small>Mission #HR-@(S.MissionId?.ToString("000")) ·Started @(S.MissionStartedAt is DateTime st ? Ui.Local(st).ToString("HH:mm") : "—")</small></div>
+                <StatusBadge Status="S.Status" Text="@Ui.StatusText(S)" CssOverride="@Ui.StatusCss(S)" />
+            </div>
+            <div class="progress-head"><b>@S.MissionProgress%</b><span>@S.StationsCompleted / @S.StationsTotal stops</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:@S.MissionProgress%"></div></div>
+            <div class="mission-foot"><span>◷ Elapsed @S.MissionElapsed.ToString(@"mm\:ss")</span><span>ETA @S.EtaMinutes min</span></div>
+            <div class="mission-stats">
+                <div><b>@S.StationsCompleted</b><small>Stops done</small></div>
+                <div><b>@S.HealthyCount</b><small>Healthy</small></div>
+                <div><b class="warn-text">@S.SymptomCount</b><small>Flagged</small></div>
+            </div>
+        }
+        else
+        {
+            <div class="mission-empty">
+                <Lettuce Class="empty-lettuce" Width="96" Height="80" />
+                <b>@(S.Connected ? "No active mission" : "Rover offline")</b>
+                <p>@(S.Connected ? $"The rover is {Ui.StatusText(S).ToLowerInvariant()}{(string.IsNullOrEmpty(S.CurrentStation) ? "" : " at " + S.CurrentStation)}. Start a row sweep to check every stop." : $"Waiting for the rover to send telemetry ({Ui.LastSeen(S)}). Missions can start once it's connected.")</p>
+                <button class="btn btn-primary" @onclick="Start" disabled="@(busy || S.EmergencyStopActive || !S.Connected)"><Icon Name="play" Size="14" /> Start autonomous scan</button>
+            </div>
+        }
+        <div class="mission-stats">
+            <div><b>@Ui.StopName(S)</b><small>Current stop</small></div>
+            <div><b>@Ui.Speed(S)</b><small>Rover speed</small></div>
+            <div><b>@Ui.Battery(S)</b><small>Battery</small></div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="section-head"><div><h3>Plant health distribution</h3><p>Farm-wide classification</p></div><span class="muted">@stats.Total.ToString("N0") scans</span></div>
+        <div class="donut-area">
+            @if (stats.Total == 0)
+            {
+                <div class="donut empty"><div><b>—</b><small>No data yet</small></div></div>
+            }
+            else
+            {
+                <div class="donut" style="background:conic-gradient(#16a34a 0 @Pct(stats.HealthPct)%,#f4bd4e @Pct(stats.HealthPct)% 100%)"><div><b>@stats.HealthPct.ToString("0")%</b><small>Healthy</small></div></div>
+            }
+            <div class="legend">
+                <span><i class="green-dot"></i>Healthy <b>@stats.Healthy</b></span>
+                <span><i class="amber-dot"></i>Symptoms <b>@stats.Symptoms</b></span>
+                @foreach (var kv in stats.Diseases.OrderByDescending(k => k.Value))
+                {
+                    <span class="legend-sub">@Ui.Disease(kv.Key) <b>@kv.Value</b></span>
+                }
+            </div>
+        </div>
+    </section>
+</div>
+
+<div class="content-grid">
+    <section class="panel">
+        <div class="section-head"><div><h3>Latest AI detections</h3><p>Recently captured lettuce plants · click to inspect</p></div><a href="/detections" class="text-link">View all →</a></div>
+        @if (recent.Count == 0)
+        {
+            <div class="empty-inline"><Lettuce Class="empty-lettuce" Width="84" Height="70" /><b>No detections yet</b><span>They appear here as soon as your model posts results to <code>/api/detections</code>.</span></div>
+        }
+        <div class="detection-grid">
+            @foreach (var d in recent)
+            {
+                <a class="card-button" href="/detections?id=@d.Id"><DetectionCard Item="d" /></a>
+            }
+        </div>
+    </section>
+    <section class="panel">
+        <div class="section-head">
+            <div><h3>Recent alerts</h3><p>Click an alert to mark it read</p></div>
+            <div class="button-row">
+                <span class="count-badge">@unread new</span>
+                <button class="text-btn" disabled="@(unread == 0)" @onclick="MarkAll">Mark all read</button>
+            </div>
+        </div>
+        <div class="alert-list">
+            @if (alerts.Count == 0) {<p class="muted">No alerts yet.</p>}
+            @foreach (var a in alerts)
+            {
+                <button class="alert-row clickable @(a.IsRead ? "read" : "")" @onclick="() => Read(a)">
+                    <span class="alert-symbol @a.Severity.ToString().ToLower()">@(a.Severity == AlertSeverity.Critical ? "!" : a.Severity == AlertSeverity.Warning ? "△" : "i")</span>
+                    <div><b>@a.Title</b><p>@a.Message</p><small>@Ui.Local(a.CreatedAt).ToString("MMM d · h:mm tt") · @Ui.Ago(a.CreatedAt)</small></div>
+                    @if (!a.IsRead) {<i class="notif-dot"></i>}
+                </button>
+            }
+        </div>
+        <a href="/alerts" class="text-link block-link">Open alerts inbox →</a>
+    </section>
+</div>
+
+<section class="panel trend-panel">
+    <div class="section-head"><div><h3>Scanning activity</h3><p>Plant scans captured over the last seven days</p></div><span class="muted">@stats.Daily.Sum(d => d.Total) scans this week</span></div>
+    <div class="trend-bars">
+        @foreach (var d in stats.Daily)
+        {
+            var h = maxDaily == 0 ? 0 : d.Total * 100.0 / maxDaily;
+            var sh = d.Total == 0 ? 0 : d.Symptoms * 100.0 / d.Total;
+            <div title="@d.Day.ToString("dddd, MMM d"): @d.Total scans, @d.Symptoms flagged">
+                <em>@d.Total</em>
+                <i style="height:@Pct(Math.Max(h, d.Total > 0 ? 6 : 2))%"><span style="height:@Pct(sh)%"></span></i>
+                <small class="@(d.Day == DateTime.Today ? "today" : "")">@(d.Day == DateTime.Today ? "Today" : d.Day.ToString("ddd"))</small>
+            </div>
+        }
+    </div>
+    <div class="trend-legend"><span><i class="green-dot"></i>Healthy</span><span><i class="amber-dot"></i>Flagged</span></div>
+</section>
+
+@code {
+    private RoverState S => Live.State;
+    private DashboardStats stats = new();
+    private List<Detection> recent = [];
+    private List<Alert> alerts = [];
+    private int unread;
+    private int maxDaily;
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private string operatorName = "grower";
+    private bool busy;
+
+    private static string Greeting => DateTime.Now.Hour switch { < 12 => "Good morning", < 18 => "Good afternoon", _ => "Good evening" };
+    private static string Pct(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
+
+    protected override async Task OnInitializedAsync()
+    {
+        Live.OnChange += OnLive;
+        Live.DataChanged += OnData;
+        var name = AuthState == null ? null : (await AuthState).User.Identity?.Name;
+        if (!string.IsNullOrWhiteSpace(name)) operatorName = name.Trim().Split(' ')[0];
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        stats = await Detections.GetStatsAsync();
+        maxDaily = stats.Daily.Count == 0 ? 0 : stats.Daily.Max(d => d.Total);
+        recent = await Detections.GetRecentAsync(4);
+        alerts = await Alerts.GetRecentAsync(5);
+        unread = await Alerts.GetUnreadCountAsync();
+    }
+
+    private async Task Start()
+    {
+        busy = true;
+        try { await Rover.StartAsync(); } finally { busy = false; }
+    }
+
+    private async Task Read(Alert a)
+    {
+        if (a.IsRead) return;
+        await Alerts.MarkReadAsync(a.Id);
+    }
+
+    private async Task MarkAll() => await Alerts.MarkAllReadAsync();
+
+    private void OnLive() => _ = InvokeAsync(StateHasChanged);
+    private void OnData() => _ = InvokeAsync(async () => { await Load(); StateHasChanged(); });
+
+    public void Dispose()
+    {
+        Live.OnChange -= OnLive;
+        Live.DataChanged -= OnData;
+    }
+}

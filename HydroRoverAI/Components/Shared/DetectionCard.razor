@@ -1,0 +1,21 @@
+<article class="detection-card">
+    <div class="detection-img">
+        @if (string.IsNullOrWhiteSpace(Item.ImageUrl))
+        {
+            <div class="no-image">No image</div>
+        }
+        else
+        {
+            <img src="@Item.ImageUrl" alt="Lettuce scan @Item.PlantId" loading="lazy" />
+        }
+        @if (Item.Reviewed) {<span class="reviewed-chip">✓ Reviewed</span>}
+        else if (Item.NeedsReview) {<span class="reviewed-chip review-needed">Needs review</span>}
+    </div>
+    <div class="detection-body">
+        <div class="flex-between"><b>@Item.PlantId</b><span class="result-pill @(Item.Result == DetectionResult.Healthy ? "healthy" : "sick")">@Ui.Result(Item.Result)</span></div>
+        <small>@Item.Station · @Ui.Local(Item.CapturedAt).ToString("MMM d, h:mm tt")</small>
+        <p>@Ui.Condition(Item)</p>
+        <ConfidenceBar Value="Item.Confidence" />
+    </div>
+</article>
+@code { [Parameter, EditorRequired] public Detection Item { get; set; } = new(); }

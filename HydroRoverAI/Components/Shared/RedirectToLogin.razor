@@ -1,0 +1,8 @@
+@inject NavigationManager Nav
+@code {
+    protected override void OnInitialized()
+    {
+        var back = "/" + Nav.ToBaseRelativePath(Nav.Uri);
+        Nav.NavigateTo(back == "/" ? "/welcome" : $"/welcome?returnUrl={Uri.EscapeDataString(back)}", forceLoad: true);
+    }
+}

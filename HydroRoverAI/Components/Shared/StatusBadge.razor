@@ -1,0 +1,6 @@
+<span class="status-badge @(CssOverride ?? Status.ToString().ToLowerInvariant())">@(Text ?? Status.ToString())</span>
+@code {
+    [Parameter] public RoverStatus Status { get; set; }
+    [Parameter] public string? Text { get; set; }
+    [Parameter] public string? CssOverride { get; set; }
+}

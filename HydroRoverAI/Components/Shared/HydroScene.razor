@@ -1,0 +1,85 @@
+@* Animated hydroponic scene: drip line, NFT channel of lettuce, and the rover driving along it.
+   At each lettuce the rover stops, its camera neck turns left and right, a scan beam checks the plant and a tick appears. *@
+<svg class="hydro-scene @Class" viewBox="0 0 520 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <defs>
+        <linearGradient id="hs-pipe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" /><stop offset="1" stop-color="#cfdcd4" /></linearGradient>
+        <linearGradient id="hs-water" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#38bdf8" stop-opacity=".2" /><stop offset=".5" stop-color="#38bdf8" stop-opacity=".55" /><stop offset="1" stop-color="#38bdf8" stop-opacity=".2" /></linearGradient>
+        <radialGradient id="hs-sun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fef08a" stop-opacity=".95" /><stop offset=".45" stop-color="#facc15" stop-opacity=".35" /><stop offset="1" stop-color="#facc15" stop-opacity="0" /></radialGradient>
+        <linearGradient id="hs-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86efac" stop-opacity=".75" /><stop offset="1" stop-color="#86efac" stop-opacity=".05" /></linearGradient>
+        <linearGradient id="hs-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c55e" /><stop offset="1" stop-color="#15803d" /></linearGradient>
+    </defs>
+
+    @if (Sun)
+    {
+        <circle cx="455" cy="52" r="58" fill="url(#hs-sun)" class="hs-sun" />
+        <circle cx="455" cy="52" r="15" fill="#fde047" />
+    }
+
+    <!-- greenhouse arches -->
+    <g fill="none" stroke="rgba(187,247,208,.18)" stroke-width="2">
+        <path d="M10 240 Q10 40 260 26 Q510 40 510 240" />
+        <path d="M95 240 Q100 90 260 70 Q420 90 425 240" />
+        <path d="M260 26 V240" />
+    </g>
+
+    <!-- drip line with falling drops -->
+    <path d="M40 64 H480" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" />
+    @foreach (var (x, i) in Plants.Select((x, i) => (x, i)))
+    {
+        <circle cx="@(x + 26)" cy="70" r="3" fill="#7dd3fc" class="hs-drop" style="--d:@(i * .45)s" />
+    }
+
+    <!-- NFT channel -->
+    <rect x="22" y="196" width="476" height="30" rx="15" fill="url(#hs-pipe)" stroke="#9fb3a7" />
+    <rect x="34" y="214" width="452" height="6" rx="3" fill="url(#hs-water)" class="hs-flow" />
+
+    @foreach (var (x, i) in Plants.Select((x, i) => (x, i)))
+    {
+        <g class="hs-plant" style="--d:@(i * .6)s">
+            <Lettuce X="@(x - 52)" Y="112" Width="104" Height="88" />
+        </g>
+        <!-- tick that pops up once the rover has checked this lettuce -->
+        <g class="hs-check" style="--d:@(i * 4 + 3.3)s">
+            <circle cx="@(x + 30)" cy="118" r="10" fill="#16a34a" stroke="#ecfdf5" stroke-width="2" />
+            <path d="M@(x + 25) 118 l3.5 3.5 l6.5 -7" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        </g>
+    }
+
+    <!-- guide line on the floor and the rover -->
+    <path d="M18 272 H502" stroke="#4b6b58" stroke-width="4" stroke-linecap="round" />
+    <path d="M18 272 H502" stroke="#facc15" stroke-width="1.5" stroke-dasharray="2 10" opacity=".7" />
+    <g class="hs-rover">
+        <!-- GPS ping -->
+        <circle cx="-22" cy="232" r="4" fill="none" stroke="#7dd3fc" stroke-width="1.6" class="hs-ping" />
+        <circle cx="-22" cy="232" r="2.2" fill="#7dd3fc" />
+        <!-- body and wheels -->
+        <rect x="-36" y="236" width="72" height="26" rx="8" fill="url(#hs-body)" stroke="#0f5132" stroke-width="1.5" />
+        <circle cx="26" cy="245" r="2.2" fill="#facc15" class="hs-led" />
+        @foreach (var wx in new[] { -21, 21 })
+        {
+            <g transform="translate(@wx 266)">
+                <g class="hs-wheel">
+                    <circle r="8" fill="#0f2a1c" />
+                    <path d="M-5 0 H5 M0 -5 V5" stroke="#86efac" stroke-width="1.6" stroke-linecap="round" />
+                </g>
+            </g>
+        }
+        <!-- mast and arm reaching over the lettuce -->
+        <path d="M24 236 V92 H0" fill="none" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round" />
+        <!-- camera neck: turns to look at the lettuce on each side, then scans -->
+        <g transform="translate(0 92)">
+            <g class="hs-neck">
+                <path d="M0 14 L-30 86 H30 Z" fill="url(#hs-beam)" class="hs-beam" />
+                <rect x="-6" y="0" width="12" height="7" rx="2" fill="#94a3b8" />
+                <rect x="-12" y="6" width="24" height="10" rx="3" fill="#0f172a" stroke="#86efac" stroke-width="1.4" />
+                <circle cx="0" cy="15" r="3" fill="#86efac" />
+            </g>
+        </g>
+        <text x="-6" y="253" text-anchor="middle" font-size="9" font-weight="800" fill="#ecfdf5" font-family="Manrope, sans-serif">ROVER</text>
+    </g>
+</svg>
+@code {
+    [Parameter] public string Class { get; set; } = "";
+    [Parameter] public bool Sun { get; set; } = true;
+    private static readonly int[] Plants = [80, 170, 260, 350, 440];
+}

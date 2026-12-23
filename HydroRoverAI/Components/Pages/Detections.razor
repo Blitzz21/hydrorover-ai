@@ -1,0 +1,240 @@
+@page "/detections"
+@inject IDetectionService Service
+@inject RoverStateService Live
+@inject NavigationManager Nav
+@implements IDisposable
+
+<PageTitle>AI Detections · HydroRover AI</PageTitle>
+
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">INTELLIGENCE / CLASSIFICATION</div>
+        <h1>@(reviewFilter == "pending" ? "Needs review" : "AI Disease Detection")</h1>
+        <p>@(reviewFilter == "pending" ? "Plants the model flagged that nobody has checked yet." : "Review captured lettuce images and model classifications.")</p>
+    </div>
+    <a class="btn btn-outline" href="/api/reports/detections.csv" download><Icon Name="download" Size="14" /> Export CSV</a>
+</div>
+
+<div class="chip-row">
+    <button class="chip @(reviewFilter == "" && resultFilter == "" ? "on" : "")" @onclick='() => Quick("", "")'>All</button>
+    <button class="chip @(reviewFilter == "pending" ? "on" : "")" @onclick='() => Quick("pending", "VisibleSymptoms")'>Needs review @if (pendingCount > 0) {<b>@pendingCount</b>}</button>
+    <button class="chip @(resultFilter == "Healthy" && reviewFilter == "" ? "on" : "")" @onclick='() => Quick("", "Healthy")'>Healthy</button>
+    <button class="chip @(resultFilter == "VisibleSymptoms" && reviewFilter == "" ? "on" : "")" @onclick='() => Quick("", "VisibleSymptoms")'>Symptoms</button>
+    <button class="chip @(reviewFilter == "reviewed" ? "on" : "")" @onclick='() => Quick("reviewed", "")'>Reviewed</button>
+</div>
+
+<div class="filter-bar">
+    <div class="search-field"><Icon Name="search" Size="15" /><input placeholder="Search plant ID, station or notes..." @bind="query" @bind:event="oninput" @bind:after="Debounce" /></div>
+    <select @bind="resultFilter" @bind:after="Reload"><option value="">All results</option><option value="Healthy">Healthy</option><option value="VisibleSymptoms">Visible symptoms</option></select>
+    <select @bind="reviewFilter" @bind:after="Reload"><option value="">Any review state</option><option value="pending">Not reviewed</option><option value="reviewed">Reviewed</option></select>
+    <label>Min confidence <b>@threshold.ToString("P0")</b></label>
+    <input type="range" min="0" max="1" step=".05" @bind="threshold" @bind:event="oninput" @bind:after="Debounce" />
+    <InputDate @bind-Value="from" @bind-Value:after="Reload" class="form-control date" title="From date" />
+    <InputDate @bind-Value="to" @bind-Value:after="Reload" class="form-control date" title="To date" />
+    <button class="btn btn-outline" @onclick="ResetFilters">Reset</button>
+</div>
+
+<div class="result-summary">Showing @(total == 0 ? 0 : (page - 1) * PageSize + 1)–@Math.Min(page * PageSize, total) of @total detections</div>
+
+@if (loading && items.Count == 0)
+{
+    <div class="panel skeleton">Loading detections…</div>
+}
+else if (items.Count == 0)
+{
+    @if (pendingCount == 0 && string.IsNullOrEmpty(query) && resultFilter == "" && reviewFilter == "" && threshold == 0 && from == null && to == null)
+    {
+        <div class="empty-state"><Lettuce Class="empty-lettuce" Width="110" Height="92" /><h3>No detections yet</h3><p>Your dataset or model adds them by posting to <code>POST /api/detections</code> — see Settings → AI model for the format.</p></div>
+    }
+    else
+    {
+        <div class="empty-state"><span>◉</span><h3>No detections found</h3><p>Try adjusting your filters.</p><button class="btn btn-outline" @onclick="ResetFilters">Clear filters</button></div>
+    }
+}
+else
+{
+    <div class="detection-grid large-grid">
+        @foreach (var d in items)
+        {
+            <button class="card-button" @key="d.Id" @onclick="() => Open(d)"><DetectionCard Item="d" /></button>
+        }
+    </div>
+    <Pager Page="page" PageSize="PageSize" Total="total" OnPage="GoTo" />
+}
+
+@if (selected != null)
+{
+    var idx = items.FindIndex(x => x.Id == selected.Id);
+    <div class="modal-backdrop" @onclick="Close">
+        <div class="detail-modal" @onclick:stopPropagation="true">
+            <button class="modal-close" @onclick="Close" aria-label="Close">×</button>
+            @if (string.IsNullOrWhiteSpace(selected.ImageUrl)) {<div class="detail-image no-image">No image provided</div>} else {<img class="detail-image" src="@selected.ImageUrl" alt="Plant @selected.PlantId" />}
+            <div class="detail-content">
+                <div class="eyebrow">DETECTION DETAIL · #@selected.Id</div>
+                <h2>@selected.PlantId <span class="result-pill @(selected.Result == DetectionResult.Healthy ? "healthy" : "sick")">@Ui.Result(selected.Result)</span></h2>
+                <p>@selected.Station · @Ui.Local(selected.CapturedAt).ToString("f")</p>
+                <div class="detail-kpis">
+                    <div><small>CLASSIFICATION</small><b>@Ui.Condition(selected)</b>@if (!string.IsNullOrEmpty(selected.ConditionGroup)) {<small class="cond-group">@selected.ConditionGroup.Replace('_', ' ')</small>}</div>
+                    <div><small>CONFIDENCE</small><b>@selected.Confidence.ToString("P1")</b></div>
+                    <div><small>STATUS</small><b class="@(selected.Reviewed ? "good-text" : "warn-text")">@(selected.Reviewed ? "Reviewed" : selected.NeedsReview ? "AI unsure · check" : "Not reviewed")</b></div>
+                </div>
+                @if (TopGuesses(selected) is { Count: > 0 } top)
+                {
+                    <h4>AI's best guesses</h4>
+                    @foreach (var g in top) { <div>@g.Condition.Replace('_', ' ') <ConfidenceBar Value="g.Confidence" /></div> }
+                }
+                <h4>Model confidence</h4>
+                <div>Healthy <ConfidenceBar Value="selected.HealthyConfidence" /></div>
+                <div>Symptoms <ConfidenceBar Value="selected.SymptomConfidence" /></div>
+                <label class="field-label">Review notes</label>
+                <textarea @bind="notes" @bind:event="oninput" placeholder="Add inspection notes..."></textarea>
+                <div class="button-row">
+                    @if (selected.Reviewed)
+                    {
+                        <button class="btn btn-primary" @onclick="() => SaveReview(true)" disabled="@saving">Save notes</button>
+                        <button class="btn btn-outline" @onclick="() => SaveReview(false)" disabled="@saving">Mark as not reviewed</button>
+                    }
+                    else
+                    {
+                        <button class="btn btn-primary" @onclick="() => SaveReview(true)" disabled="@saving"><Icon Name="check" Size="14" /> Mark as reviewed</button>
+                    }
+                </div>
+                @if (!string.IsNullOrEmpty(savedMsg)) {<p class="good-text small-note">@savedMsg</p>}
+                <div class="modal-nav">
+                    <button class="btn btn-outline" disabled="@(idx <= 0)" @onclick="() => Step(-1)"><Icon Name="chevron-left" Size="14" /> Previous</button>
+                    <span class="muted">@(idx + 1) of @items.Count on this page</span>
+                    <button class="btn btn-outline" disabled="@(idx < 0 || idx >= items.Count - 1)" @onclick="() => Step(1)">Next <Icon Name="chevron-right" Size="14" /></button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private const int PageSize = 24;
+
+    private static List<ConditionScore> TopGuesses(Detection d)
+    {
+        if (string.IsNullOrWhiteSpace(d.TopJson)) return [];
+        try { return System.Text.Json.JsonSerializer.Deserialize<List<ConditionScore>>(d.TopJson, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)) ?? []; }
+        catch (System.Text.Json.JsonException) { return []; }
+    }
+
+    [SupplyParameterFromQuery(Name = "review")] public string? ReviewQuery { get; set; }
+    [SupplyParameterFromQuery(Name = "id")] public int? IdQuery { get; set; }
+
+    private List<Detection> items = [];
+    private int total, page = 1, pendingCount;
+    private string query = "", resultFilter = "", reviewFilter = "";
+    private double threshold;
+    private DateTime? from, to;
+    private Detection? selected;
+    private string notes = "", savedMsg = "";
+    private bool loading = true, saving, changed;
+    private CancellationTokenSource? debounce;
+    private string? appliedQuery;
+
+    protected override void OnInitialized() => Live.DataChanged += OnData;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var review = ReviewQuery ?? "";
+        if (review != appliedQuery)
+        {
+            var first = appliedQuery == null;
+            appliedQuery = review;
+            if (review == "pending") { reviewFilter = "pending"; resultFilter = "VisibleSymptoms"; }
+            else if (!first) { reviewFilter = ""; resultFilter = ""; }
+            page = 1;
+            await Load();
+        }
+        if (IdQuery is int id && selected?.Id != id && await Service.GetAsync(id) is { } d) Open(d);
+    }
+
+    private async Task Load()
+    {
+        loading = true;
+        var r = Enum.TryParse<DetectionResult>(resultFilter, out var v) ? v : (DetectionResult?)null;
+        bool? reviewed = reviewFilter switch { "pending" => false, "reviewed" => true, _ => null };
+        var result = await Service.SearchAsync(query, r, threshold, from, to, page, PageSize, reviewed);
+        if (result.Items.Count == 0 && page > 1 && result.Total > 0)
+        {
+            page = (int)Math.Ceiling(result.Total / (double)PageSize);
+            result = await Service.SearchAsync(query, r, threshold, from, to, page, PageSize, reviewed);
+        }
+        (items, total) = result;
+        pendingCount = await Service.GetPendingReviewCountAsync();
+        loading = false;
+    }
+
+    private async Task Reload() { page = 1; await Load(); }
+
+    private async Task Debounce()
+    {
+        debounce?.Cancel();
+        var cts = debounce = new CancellationTokenSource();
+        try { await Task.Delay(300, cts.Token); } catch (TaskCanceledException) { return; }
+        await Reload();
+    }
+
+    private async Task Quick(string review, string result)
+    {
+        reviewFilter = review; resultFilter = result;
+        await Reload();
+    }
+
+    private async Task ResetFilters()
+    {
+        query = ""; resultFilter = ""; reviewFilter = ""; threshold = 0; from = null; to = null;
+        if (ReviewQuery != null) { Nav.NavigateTo("/detections"); return; }
+        await Reload();
+    }
+
+    private async Task GoTo(int p) { page = p; await Load(); }
+
+    private void Open(Detection d) { selected = d; notes = d.Notes; savedMsg = ""; }
+    private async Task Close()
+    {
+        selected = null;
+        if (IdQuery != null) Nav.NavigateTo(Nav.GetUriWithQueryParameter("id", (int?)null), replace: true);
+        if (changed) { changed = false; await Load(); }
+    }
+
+    private void Step(int delta)
+    {
+        if (selected == null) return;
+        var i = items.FindIndex(x => x.Id == selected.Id) + delta;
+        if (i >= 0 && i < items.Count) Open(items[i]);
+    }
+
+    private async Task SaveReview(bool reviewed)
+    {
+        if (selected == null) return;
+        saving = true;
+        try
+        {
+            await Service.SetReviewedAsync(selected.Id, reviewed, notes);
+            selected.Reviewed = reviewed;
+            selected.Notes = notes;
+            savedMsg = reviewed ? "Saved — marked as reviewed." : "Marked as not reviewed.";
+            changed = true;
+            var i = items.FindIndex(x => x.Id == selected.Id);
+            if (i >= 0) items[i] = selected;
+        }
+        finally { saving = false; }
+    }
+
+    // Refresh the gallery when new detections arrive, but never while the operator has a detail open.
+    private void OnData() => _ = InvokeAsync(async () =>
+    {
+        if (selected != null) { pendingCount = await Service.GetPendingReviewCountAsync(); StateHasChanged(); return; }
+        await Load();
+        StateHasChanged();
+    });
+
+    public void Dispose()
+    {
+        Live.DataChanged -= OnData;
+        debounce?.Cancel();
+    }
+}

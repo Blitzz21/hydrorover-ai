@@ -1,0 +1,188 @@
+@inject RoverStateService Live
+@inject NavigationManager Nav
+@inject IAlertService Alerts
+@inject ISettingsService SettingsService
+@implements IDisposable
+
+<header class="topbar">
+    <div class="crumb">
+        <button class="icon-btn mobile-menu" @onclick="OnMenu" aria-label="Open navigation"><Icon Name="menu" Size="20" /></button>
+        <span class="crumb-group">@Section.Group</span><b>/</b><strong>@Section.Page</strong>
+    </div>
+    <div class="top-actions">
+        <span class="connection @Ui.StatusCss(Live.State)" title="@Ui.LinkText(Live.State)"><i class="pulse"></i>@Ui.StatusText(Live.State)@if (Live.State.Connected && Live.State.Link != "") {<small class="link-tag @Live.State.Link">@(Live.State.Link == "cellular" ? "Data" : "Wi-Fi")</small>}</span>
+        <span class="battery @(Live.State.Connected && Live.State.HasBattery && Live.State.BatteryPercent < 20 ? "low" : "")" title="Rover battery"><Icon Name="battery" Size="16" /> @Ui.Battery(Live.State)</span>
+        <div class="notif-wrap">
+            <button class="icon-btn @(open ? "on" : "")" @onclick="ToggleNotif" title="Notifications" aria-label="Notifications">
+                <Icon Name="bell" Size="19" />@if (unread > 0) {<sup>@(unread > 99 ? "99+" : unread)</sup>}
+            </button>
+            @if (open)
+            {
+                <div class="notif-scrim" @onclick="() => open = false"></div>
+                <div class="notif-panel" role="dialog" aria-label="Notifications">
+                    <div class="notif-head">
+                        <div><b>Notifications</b><small>@unread unread</small></div>
+                        <button class="text-btn" disabled="@(unread == 0)" @onclick="MarkAll"><Icon Name="check-all" Size="14" /> Mark all read</button>
+                    </div>
+                    <div class="notif-list">
+                        @if (recent.Count == 0)
+                        {
+                            <div class="notif-empty"><Icon Name="inbox" Size="26" /><span>You're all caught up</span></div>
+                        }
+                        @foreach (var (a, i) in recent.Select((a, i) => (a, i)))
+                        {
+                            <button class="notif-row @(a.IsRead ? "" : "unread")" style="--d:@i" @onclick="() => Read(a)">
+                                <span class="alert-symbol @a.Severity.ToString().ToLower()"><Icon Name="@(a.Severity == AlertSeverity.Info ? "sparkle" : "alert")" Size="14" /></span>
+                                <span class="notif-text"><b>@a.Title</b><span>@a.Message</span><small>@Ui.Ago(a.CreatedAt)</small></span>
+                                @if (!a.IsRead) {<i class="notif-dot"></i>}
+                            </button>
+                        }
+                    </div>
+                    <a class="notif-foot" href="/alerts" @onclick="() => open = false">View all alerts <Icon Name="arrow-right" Size="14" /></a>
+                </div>
+            }
+        </div>
+        <div class="user-wrap">
+            <button class="user-chip @(userOpen ? "on" : "")" @onclick="() => userOpen = !userOpen" aria-label="Account menu">
+                <span class="avatar">@Initials</span><span class="user-name">@userName</span><Icon Name="chevron-down" Size="14" />
+            </button>
+            @if (userOpen)
+            {
+                <div class="notif-scrim" @onclick="() => userOpen = false"></div>
+                <div class="user-menu">
+                    <div class="user-menu-head"><span class="avatar big">@Initials</span><div><b>@userName</b><small>@userEmail</small></div></div>
+                    <a href="/settings" @onclick="() => userOpen = false"><Icon Name="sliders" Size="15" /> Settings</a>
+                    <form method="post" action="/account/logout">
+                        <AntiforgeryToken />
+                        <button type="submit"><Icon Name="logout" Size="15" /> Log out</button>
+                    </form>
+                </div>
+            }
+        </div>
+        <button class="icon-btn theme-btn" @onclick="OnTheme" title="@(Dark ? "Switch to light mode" : "Switch to dark mode")" aria-label="Toggle theme">
+            <Icon Name="@(Dark ? "sun" : "moon")" Size="19" />
+        </button>
+    </div>
+</header>
+
+<div class="toast-stack" aria-live="polite">
+    @foreach (var t in toasts)
+    {
+        <div class="toast-card @t.Severity.ToString().ToLower()" @key="t">
+            <span class="alert-symbol @t.Severity.ToString().ToLower()"><Icon Name="@(t.Severity == AlertSeverity.Info ? "sparkle" : "alert")" Size="14" /></span>
+            <div><b>@t.Title</b><span>@t.Message</span></div>
+            <button @onclick="() => toasts.Remove(t)" aria-label="Dismiss"><Icon Name="x" Size="14" /></button>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public bool Dark { get; set; }
+    [Parameter] public EventCallback OnTheme { get; set; }
+    [Parameter] public EventCallback OnMenu { get; set; }
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private bool open, userOpen;
+    private string userName = "", userEmail = "";
+    private string Initials => string.Concat(userName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0]))) is { Length: > 0 } i ? i : "?";
+    private int unread;
+    private int lastSeenId;
+    private List<Alert> recent = [];
+    private readonly List<Alert> toasts = [];
+
+    private (string Group, string Page) Section
+    {
+        get
+        {
+            var path = "/" + Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0];
+            return path switch
+            {
+                "/control" => ("Rover", "Mission control"),
+                "/monitoring" => ("Rover", "Location & setup"),
+                "/detections" => ("Insights", Nav.Uri.Contains("review=pending") ? "Needs review" : "AI detections"),
+                "/history" => ("Insights", "History & reports"),
+                "/datasets" => ("Insights", "Datasets"),
+                "/alerts" => ("System", "Alerts"),
+                "/settings" => ("System", "Settings"),
+                _ => ("Farm operations", "Overview")
+            };
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Live.OnChange += OnLive;
+        Live.DataChanged += OnData;
+        Nav.LocationChanged += OnLocation;
+        if (AuthState != null)
+        {
+            var user = (await AuthState).User;
+            userName = user.Identity?.Name ?? "";
+            userEmail = user.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? "";
+        }
+        await Load();
+        lastSeenId = recent.Count > 0 ? recent.Max(a => a.Id) : 0;
+    }
+
+    private async Task Load()
+    {
+        recent = await Alerts.GetRecentAsync(7);
+        unread = await Alerts.GetUnreadCountAsync();
+    }
+
+    private async Task ToggleNotif()
+    {
+        open = !open;
+        if (open) await Load();
+    }
+
+    private async Task Read(Alert a)
+    {
+        await Alerts.MarkReadAsync(a.Id);
+        a.IsRead = true;
+    }
+
+    private async Task MarkAll()
+    {
+        await Alerts.MarkAllReadAsync();
+        await Load();
+    }
+
+    private void OnData() => _ = InvokeAsync(async () =>
+    {
+        await Load();
+        var fresh = await Alerts.GetNewerThanAsync(lastSeenId);
+        if (fresh.Count > 0)
+        {
+            lastSeenId = fresh.Max(a => a.Id);
+            var s = await SettingsService.GetAsync();
+            if (s.AlertNotifications)
+            {
+                foreach (var a in fresh.Where(a => !s.CriticalOnly || a.Severity == AlertSeverity.Critical).TakeLast(3))
+                    ShowToast(a);
+            }
+        }
+        StateHasChanged();
+    });
+
+    private void ShowToast(Alert a)
+    {
+        toasts.Add(a);
+        while (toasts.Count > 3) toasts.RemoveAt(0);
+        _ = InvokeAsync(async () =>
+        {
+            await Task.Delay(5500);
+            if (toasts.Remove(a)) StateHasChanged();
+        });
+    }
+
+    private void OnLive() => _ = InvokeAsync(StateHasChanged);
+    private void OnLocation(object? s, LocationChangedEventArgs e) => _ = InvokeAsync(() => { open = false; userOpen = false; StateHasChanged(); });
+
+    public void Dispose()
+    {
+        Live.OnChange -= OnLive;
+        Live.DataChanged -= OnData;
+        Nav.LocationChanged -= OnLocation;
+    }
+}

@@ -1,0 +1,41 @@
+@* A butterhead lettuce in a net pot. Renders as a standalone <svg>, or nested inside another SVG when X/Y are given. *@
+<svg class="lettuce @Class" viewBox="0 0 120 100" x="@X" y="@Y" width="@Width" height="@Height" style="@Style" aria-hidden="true">
+    <defs>
+        <linearGradient id="lt-back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ade80" /><stop offset="1" stop-color="#166534" /></linearGradient>
+        <linearGradient id="lt-mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86efac" /><stop offset="1" stop-color="#15803d" /></linearGradient>
+        <linearGradient id="lt-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f99d" /><stop offset="1" stop-color="#22c55e" /></linearGradient>
+        <radialGradient id="lt-heart" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#f7fee7" /><stop offset=".6" stop-color="#bef264" /><stop offset="1" stop-color="#65a30d" /></radialGradient>
+    </defs>
+    <g stroke="#14532d" stroke-width="1.1" stroke-opacity=".55">
+        <ellipse cx="60" cy="54" rx="16" ry="38" fill="url(#lt-back)" transform="rotate(-64 60 92)" />
+        <ellipse cx="60" cy="54" rx="16" ry="38" fill="url(#lt-back)" transform="rotate(64 60 92)" />
+        <ellipse cx="60" cy="50" rx="18" ry="42" fill="url(#lt-mid)" transform="rotate(-38 60 92)" />
+        <ellipse cx="60" cy="50" rx="18" ry="42" fill="url(#lt-mid)" transform="rotate(38 60 92)" />
+        <ellipse cx="60" cy="47" rx="19" ry="45" fill="url(#lt-mid)" transform="rotate(-13 60 92)" />
+        <ellipse cx="60" cy="47" rx="19" ry="45" fill="url(#lt-mid)" transform="rotate(13 60 92)" />
+        <ellipse cx="60" cy="60" rx="19" ry="32" fill="url(#lt-front)" transform="rotate(-30 60 92)" />
+        <ellipse cx="60" cy="60" rx="19" ry="32" fill="url(#lt-front)" transform="rotate(30 60 92)" />
+        <ellipse cx="60" cy="63" rx="16" ry="29" fill="url(#lt-heart)" />
+    </g>
+    <g fill="none" stroke="#f0fdf4" stroke-opacity=".55" stroke-width="1.3" stroke-linecap="round">
+        <path d="M60 90 Q58 62 60 36" transform="rotate(-38 60 92)" />
+        <path d="M60 90 Q62 62 60 36" transform="rotate(38 60 92)" />
+        <path d="M60 90 Q58 58 60 30" transform="rotate(-13 60 92)" />
+        <path d="M60 90 Q62 58 60 30" transform="rotate(13 60 92)" />
+        <path d="M60 90 Q59 72 60 50" />
+    </g>
+    @if (Pot)
+    {
+        <path d="M43 87h34l-4 11H47z" fill="#e7ece9" stroke="#9aa9a0" stroke-width="1" />
+        <path d="M46 91h28M48 95h24" stroke="#c3cfc8" stroke-width="1" />
+    }
+</svg>
+@code {
+    [Parameter] public string Class { get; set; } = "";
+    [Parameter] public string? Style { get; set; }
+    [Parameter] public double? X { get; set; }
+    [Parameter] public double? Y { get; set; }
+    [Parameter] public double? Width { get; set; }
+    [Parameter] public double? Height { get; set; }
+    [Parameter] public bool Pot { get; set; } = true;
+}

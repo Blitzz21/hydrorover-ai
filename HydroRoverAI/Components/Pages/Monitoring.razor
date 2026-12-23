@@ -1,0 +1,990 @@
+@page "/monitoring"
+@inject RoverStateService Live
+@inject IRoverService Rover
+@inject ITelemetryService Telemetry
+@inject ISettingsService SettingsService
+@inject IJSRuntime JS
+@inject IFarmMapService FarmMaps
+@inject IAuthService Auth
+@using System.Security.Claims
+@implements IAsyncDisposable
+
+<PageTitle>Rover location & setup · HydroRover AI</PageTitle>
+
+<div class="page-heading">
+    <div><div class="eyebrow">ROVER / LOCATION & SETUP</div><h1>Rover location & setup</h1><p>Find your farm, draw the loop the rover drives, and pin every lettuce stop on it.</p></div>
+    <span class="live-label"><i></i> TELEMETRY LIVE · @Ui.Local(S.LastUpdated).ToString("HH:mm:ss")</span>
+</div>
+
+<div class="stats-grid">
+    <StatCard Title="Latitude" Value="@(Fix ? S.Latitude.ToString("0.000000") : "—")" Icon="⌖" Foot="@(Fix ? "From the rover's GPS" : S.Connected ? "Rover has no GPS fix" : "Rover offline")" />
+    <StatCard Title="Longitude" Value="@(Fix ? S.Longitude.ToString("0.000000") : "—")" Icon="⌖" Foot="@(Fix ? "From the rover's GPS" : S.Connected ? "Rover has no GPS fix" : "Rover offline")" />
+    <StatCard Title="Farm location" Value="@(S.FarmLocationSet ? "Pinned" : "Not set")" Icon="◎" Foot="@(S.FarmLocationSet ? FarmTitle : "Set it up on the farm map below")" />
+    <StatCard Title="Speed · heading" Value="@Ui.Speed(S)" Icon="➤" Foot="@(S.Connected ? $"Heading {Ui.Heading(S)} · {Ui.StatusText(S)}" : $"Offline · {Ui.LastSeen(S)}")" />
+</div>
+
+<div class="scene-banner">
+    <div class="scene-copy">
+        <small>HOW A SCAN WORKS</small>
+        <b>Drive, stop, look left and right</b>
+        <span>The rover follows its loop. At every lettuce stop it halts, turns its camera neck to the side you chose, and the AI checks the plant before it moves on.</span>
+    </div>
+    <HydroScene Sun="false" />
+</div>
+
+<section class="panel farm-setup" id="farm-setup">
+    <div class="section-head">
+        <div><h3>Farm map</h3><p>@HeaderText</p></div>
+        @if (step == 0)
+        {
+            <div class="button-row">
+                <button class="btn btn-primary slim-btn" id="edit-location-btn" @onclick="() => GoStep(1)"><Icon Name="pin" Size="14" /> @(S.FarmLocationSet ? "Edit location" : "Set farm location")</button>
+                <button class="btn btn-outline slim-btn" id="edit-loop-btn" @onclick="() => GoStep(2)" disabled="@(!S.FarmLocationSet)">Edit rover loop</button>
+                <button class="btn btn-outline slim-btn" id="edit-stops-btn" @onclick="() => GoStep(3)" disabled="@(loopPts.Count < 2)">Edit lettuce stops</button>
+                <button class="btn btn-outline slim-btn" @onclick="FocusMap"><Icon Name="crosshair" Size="14" /> @(Fix ? "Follow rover" : "Show all")</button>
+            </div>
+        }
+    </div>
+
+    <ol class="farm-steps">
+        @foreach (var (n, label, done) in Steps)
+        {
+            <li class="@(step == n ? "now" : "") @(done ? "done" : "")" @onclick="() => StepClicked(n)"><span>@(done && step != n ? "✓" : n.ToString())</span>@label</li>
+        }
+    </ol>
+
+    <div class="farm-body">
+        <div class="farm-map-wrap">
+            <div id="farm-map" class="map-panel tall"></div>
+            <div id="farm-globe" class="farm-globe">
+                <div class="globe-tip">@GlobeTip</div>
+                @if (!Accepted) { <button type="button" class="btn btn-primary slim-btn globe-share" id="globe-share" @onclick="OpenConsent"><Icon Name="crosshair" Size="14" /> Share my location</button> }
+            </div>
+        </div>
+
+        <aside class="farm-side">
+            @if (!string.IsNullOrEmpty(mapHint))
+            {
+                <p class="pin-note warn" id="map-hint">@mapHint</p>
+            }
+
+            @if (step == 0)
+            {
+                <div class="farm-summary">
+                    <div><small>FARM</small><b>@(S.FarmLocationSet ? FarmTitle : "Not set yet")</b><span>@(S.FarmLocationSet ? AddressLine(addr) : "Step 1 · share your location at the farm")</span></div>
+                    <div><small>ROVER LOOP</small><b>@loopPts.Count / @FarmMap.MaxLoopPoints points</b><span>@(loopPts.Count >= 2 ? $"{loopLen:0.#} m {(loopPts.Count >= 3 ? "around" : "long")}" : "Step 2 · draw where the rover drives")</span></div>
+                    <div><small>LETTUCE STOPS</small><b>@stopsList.Count</b><span>@(planDone ? "Done · sent to the rover" : stopsList.Count > 0 ? "Draft · press Done in step 3" : "Step 3 · pin each lettuce stop")</span></div>
+                    <div><small>LOCATION SHARING</small><b>@ConsentText</b><span><button type="button" class="link-btn" @onclick="() => GoStep(1)">Change</button></span></div>
+                </div>
+                <p class="panel-sub">The map is the plan. On the floor the rover still follows its guide line and counts the stop markers: stop 1 on this map is the first marker, stop 2 the second, and so on. Its GPS is only accurate to a few metres.</p>
+            }
+            else if (step == 1)
+            {
+                <div class="consent-line">
+                    <span>Location sharing: <b class="@(Accepted ? "good-text" : "")">@ConsentText</b></span>
+                    @if (Accepted) { <button type="button" class="link-btn" id="consent-toggle" @onclick="() => SetConsent(false)">Stop sharing</button> }
+                    else { <button type="button" class="link-btn" id="consent-toggle" @onclick="OpenConsent">Read the agreement</button> }
+                </div>
+                @if (!Accepted)
+                {
+                    <div class="share-needed" id="share-needed">
+                        <b>Share your location to pin your farm</b>
+                        <p>Your farm is pinned exactly where you are, so open this page while you're standing at the farm. There's no search and no suggested place: the rover needs the real spot.</p>
+                        <button type="button" class="btn btn-primary slim-btn" @onclick="OpenConsent"><Icon Name="crosshair" Size="14" /> Share my location</button>
+                    </div>
+                }
+                else
+                {
+                    <div class="button-row">
+                        <button class="btn btn-outline slim-btn" id="find-me" @onclick="FindMe" disabled="@locating"><Icon Name="crosshair" Size="14" Class="@(locating ? "spin" : "")" /> @(locating ? "Finding you…" : sharedAcc is null ? "Pin my farm here" : "Use my location again")</button>
+                        <label class="switch-line tight"><span class="switch"><input type="checkbox" checked="@liveMe" @onchange="ToggleLive" /><span></span></span><span>Show me live</span></label>
+                    </div>
+                    @if (sharedAcc is double acc)
+                    {
+                        <p class="pin-note" id="shared-note">Pinned at your shared location, accurate to about @acc.ToString("0") m. Drag the pin up to @Math.Clamp(acc, 50, 300).ToString("0") m to put it exactly on the farm.</p>
+                    }
+                }
+                @if (pinLat is not null)
+                {
+                    <div class="pinned-card">
+                        <small>FARM PIN</small>
+                        @AddressTable(addr, addrBusy)
+                        @if (!string.IsNullOrEmpty(addrError)) { <p class="pin-note bad">@addrError</p> }
+                        @if (checkBusy) { <p class="place-check busy" id="place-check">Checking that this place is real…</p> }
+                        else if (placeCheck != null)
+                        {
+                            <p class="place-check @placeCheck.Status" id="place-check"><b>@CheckTitle</b> @placeCheck.Reason</p>
+                            @if (placeCheck.Status is "warn" or "unknown")
+                            {
+                                <label class="check-line" id="place-confirm"><input type="checkbox" checked="@placeConfirmed" @onchange="e => placeConfirmed = e.Value is true" /> I checked the satellite view. My farm is really at this spot.</label>
+                            }
+                        }
+                    </div>
+                }
+
+                <div class="pin-fields">
+                    <label><span>Farm name (optional)</span><input class="form-control" id="pin-name" @bind="pinName" placeholder="e.g. Greenhouse 1" maxlength="60" /></label>
+                    @if (pinLat is not null) { <div class="coords-line"><span>Farm pin</span><b class="coords" id="pin-coords">@C(pinLat.Value), @C(pinLng!.Value)</b></div> }
+                </div>
+
+                <div class="side-actions">
+                    <span class="grow"></span>
+                    @if (S.FarmLocationSet) { <button type="button" class="btn btn-outline slim-btn" @onclick="() => GoStep(0)">Cancel</button> }
+                    <button type="button" class="btn btn-primary slim-btn" id="save-location-btn" @onclick="SaveLocation" disabled="@(!PinValid || saving || !PlaceOk || sharedAcc is null)">@(saving ? "Saving…" : "Save location & continue")</button>
+                </div>
+            }
+            else if (step == 2)
+            {
+                <p class="step-lead"><b>Draw the rover's loop.</b> Click up to @FarmMap.MaxLoopPoints points on the map, in the order the rover drives. With 3 or more points it drives back to point 1 and keeps circling. Drag a point to adjust it.</p>
+                <ol class="pt-list">
+                    @for (var i = 0; i < loopPts.Count; i++)
+                    {
+                        var k = i;
+                        <li><span class="pt-num">@(k + 1)</span><span class="coords">@C(loopPts[k].Lat), @C(loopPts[k].Lng)</span><button type="button" class="link-btn danger" title="Remove point" @onclick='() => Map("hydroFarm.removeLoopPoint", k)'>Remove</button></li>
+                    }
+                    @for (var i = loopPts.Count; i < FarmMap.MaxLoopPoints; i++)
+                    {
+                        <li class="empty"><span class="pt-num">@(i + 1)</span><span>@(i == loopPts.Count ? "Click the map to add" : "—")</span></li>
+                    }
+                </ol>
+                <p class="muted">@loopPts.Count of @FarmMap.MaxLoopPoints points@(loopPts.Count >= 2 ? $" · {loopLen:0.#} m" : "")@(stopsList.Count > 0 ? $" · {stopsList.Count} stops move with the line" : "")</p>
+                <div class="side-actions">
+                    <button type="button" class="btn btn-outline slim-btn" @onclick="() => GoStep(1)">Back</button>
+                    <button type="button" class="btn btn-outline slim-btn" @onclick='() => Map("hydroFarm.clearLoop")' disabled="@(loopPts.Count == 0)">Clear</button>
+                    @if (PlanDirty) { <button type="button" class="btn btn-outline slim-btn" @onclick="DiscardPlan">Discard changes</button> }
+                    <span class="grow"></span>
+                    <button type="button" class="btn btn-primary slim-btn" id="save-loop-btn" @onclick="SaveLoop" disabled="@(loopPts.Count < 2 || saving)">@(saving ? "Saving…" : "Save loop & continue")</button>
+                </div>
+            }
+            else
+            {
+                <p class="step-lead"><b>Pin each lettuce stop.</b> Click on the green loop line where the rover should stop. Choose which side the camera checks; click a stop on the map to switch it. Add as many as you need.</p>
+                <span class="field-label">Side for new stops</span>
+                <div class="seg" role="radiogroup" aria-label="Side for new stops">
+                    @foreach (var side in new[] { "Left", "Both", "Right" })
+                    {
+                        <button type="button" role="radio" aria-checked="@(defaultSide == side ? "true" : "false")" class="@(defaultSide == side ? "on" : "")" @onclick="() => SetDefaultSide(side)">@SideLabel(side)</button>
+                    }
+                </div>
+                <div class="stop-list" id="stop-list">
+                    @if (stopsList.Count == 0) { <p class="muted">No stops yet.</p> }
+                    @for (var i = 0; i < stopsList.Count; i++)
+                    {
+                        var k = i; var st = stopsList[k];
+                        <div class="stop-row">
+                            <span class="pt-num stop">@st.N</span>
+                            <span class="coords">@C(st.Lat), @C(st.Lng)<small>@st.AlongM.ToString("0.0") m along</small></span>
+                            <span class="mini-seg">
+                                @foreach (var side in new[] { "Left", "Both", "Right" })
+                                {
+                                    <button type="button" class="@(st.Side == side ? "on" : "")" title="@side" @onclick='() => Map("hydroFarm.setStopSide", k, side)'>@(side == "Left" ? "◀" : side == "Right" ? "▶" : "◀▶")</button>
+                                }
+                            </span>
+                            <button type="button" class="link-btn danger" title="Remove stop" @onclick='() => Map("hydroFarm.removeStop", k)'>✕</button>
+                        </div>
+                    }
+                </div>
+                <p class="muted">@stopsList.Count stop@(stopsList.Count == 1 ? "" : "s") · @LettuceChecks lettuce checks · @(planDone && !PlanDirty ? "Done" : "Draft")</p>
+                <div class="side-actions">
+                    <button type="button" class="btn btn-outline slim-btn" @onclick="() => GoStep(2)">Back</button>
+                    <button type="button" class="btn btn-outline slim-btn" @onclick="SaveDraft" disabled="@(saving || !PlanDirty)">Save draft</button>
+                    @if (PlanDirty) { <button type="button" class="btn btn-outline slim-btn" @onclick="DiscardPlan">Discard changes</button> }
+                    <span class="grow"></span>
+                    <button type="button" class="btn btn-primary slim-btn" id="done-stops-btn" @onclick="DonePlotting" disabled="@(stopsList.Count == 0 || saving)">@(saving ? "Saving…" : "Done, all stops plotted")</button>
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(saveMsg)) { <p class="pin-note @(saveBad ? "bad" : "ok")" id="save-msg">@saveMsg</p> }
+        </aside>
+    </div>
+</section>
+
+<section class="panel route-panel">
+    <div class="section-head">
+        <div><h3>Scan route setup</h3><p>@(planDone ? "Stops and sides come from the farm map. Set how long the camera looks at each lettuce and what happens when something is in the way." : "How many stops the rover makes, which side the camera checks, how long it looks at each lettuce, and what happens when something is in the way.")</p></div>
+        <span class="result-pill @(routeDirty ? "sick" : "healthy")">@(routeDirty ? "UNSAVED CHANGES" : "SAVED")</span>
+    </div>
+
+    @if (route == null || routeContext == null)
+    {
+        <div class="skeleton">Loading route…</div>
+    }
+    else
+    {
+        <EditForm EditContext="routeContext" OnValidSubmit="SaveRoute">
+            <DataAnnotationsValidator />
+            <div class="route-grid">
+                <div class="route-card">
+                    <div class="route-card-head"><span class="route-num">1</span><div><b>Stops</b><small>Where the rover pauses to look</small></div></div>
+                    @if (planDone)
+                    {
+                        <div class="plan-note"><b>@stopsList.Count stops</b><span>plotted on the farm map, on a @loopPts.Count-point loop</span>
+                            <button type="button" class="btn btn-outline slim-btn" @onclick="EditStopsFromRoute">Edit stops on the map</button></div>
+                    }
+                    else
+                    {
+                        <label class="field-label" for="r-stops">How many stops · 1 – 1000</label>
+                        <InputNumber id="r-stops" class="form-control" @bind-Value="route.StationCount" />
+                        <ValidationMessage For="() => route.StationCount" />
+                        <label class="field-label" for="r-perrow">Stops per row · 1 – 50</label>
+                        <InputNumber id="r-perrow" class="form-control" @bind-Value="route.StopsPerRow" />
+                        <ValidationMessage For="() => route.StopsPerRow" />
+                        <label class="field-label" for="r-spacing">Distance between stops (cm) · 5 – 100</label>
+                        <InputNumber id="r-spacing" class="form-control" @bind-Value="route.StationSpacingCm" />
+                        <ValidationMessage For="() => route.StationSpacingCm" />
+                        <p class="panel-sub">Or plot each stop on the farm map above.</p>
+                    }
+                </div>
+
+                <div class="route-card">
+                    <div class="route-card-head"><span class="route-num">2</span><div><b>Camera check</b><small>The camera turns to look at each lettuce</small></div></div>
+                    @if (planDone)
+                    {
+                        <p class="plan-note small">Sides are set for each stop on the farm map: @SideCounts</p>
+                    }
+                    else
+                    {
+                        <span class="field-label">Check which side of the rover</span>
+                        <div class="seg" role="radiogroup" aria-label="Sides to check">
+                            @foreach (var side in new[] { "Left", "Both", "Right" })
+                            {
+                                <button type="button" role="radio" aria-checked="@(route.ScanSides == side ? "true" : "false")" class="@(route.ScanSides == side ? "on" : "")" @onclick="() => SetSides(side)">
+                                    @SideLabel(side)
+                                </button>
+                            }
+                        </div>
+                    }
+                    <label class="field-label" for="r-secs">Camera time per lettuce · <b>@route.ScanIntervalSeconds s</b></label>
+                    <div class="range-row">
+                        <input type="range" min="1" max="30" value="@Math.Min(route.ScanIntervalSeconds, 30)" @oninput="SecsSlid" aria-label="Camera seconds per lettuce" />
+                        <InputNumber id="r-secs" class="form-control slim" @bind-Value="route.ScanIntervalSeconds" />
+                    </div>
+                    <ValidationMessage For="() => route.ScanIntervalSeconds" />
+                    <p class="panel-sub">How long the rover holds still while the AI decides whether the lettuce is healthy or defective. Longer gives the AI more photos to choose from; 3–6 s is a good start.</p>
+                </div>
+
+                <div class="route-card @(route.ObstacleCheckEnabled ? "" : "warn")">
+                    <div class="route-card-head"><span class="route-num">3</span><div><b>Blocker check</b><small>Ultrasonic sensor at the front</small></div></div>
+                    <label class="switch-line">
+                        <span class="switch"><InputCheckbox id="r-obstacle" @bind-Value="route.ObstacleCheckEnabled" /><span></span></span>
+                        <span>Stop when something blocks the path</span>
+                    </label>
+                    <label class="field-label" for="r-stopcm">Stop if an object is closer than (cm) · 5 – 200</label>
+                    <InputNumber id="r-stopcm" class="form-control" @bind-Value="route.ObstacleStopCm" disabled="@(!route.ObstacleCheckEnabled)" />
+                    <ValidationMessage For="() => route.ObstacleStopCm" />
+                    <label class="field-label" for="r-wait">Wait for it to clear (seconds) · 1 – 120</label>
+                    <InputNumber id="r-wait" class="form-control" @bind-Value="route.ObstacleWaitSeconds" disabled="@(!route.ObstacleCheckEnabled)" />
+                    <ValidationMessage For="() => route.ObstacleWaitSeconds" />
+                    @if (route.ObstacleCheckEnabled)
+                    {
+                        <p class="panel-sub">If the path is still blocked after the wait, the mission pauses and you get an alert.</p>
+                    }
+                    else
+                    {
+                        <p class="route-warn">⚠ The rover will keep driving into anything in its path. Only turn this off for testing.</p>
+                    }
+                </div>
+            </div>
+
+            <div class="route-preview">
+                @if (planDone)
+                {
+                    <div class="route-summary wide">
+                        <div><small>STOPS</small><b>@stopsList.Count</b><span>from the farm map</span></div>
+                        <div><small>LETTUCE CHECKED</small><b>@LettuceChecks</b><span>@SideCounts</span></div>
+                        <div><small>LOOP LENGTH</small><b>@loopLen.ToString("0.#") m</b><span>@loopPts.Count loop points</span></div>
+                        <div><small>FULL SWEEP</small><b>≈ @SweepText</b><span>@route.ScanIntervalSeconds s per lettuce + driving</span></div>
+                    </div>
+                }
+                else
+                {
+                    <div class="route-svg-wrap">
+                        @RoutePreview
+                    </div>
+                    <div class="route-summary">
+                        <div><small>STOPS</small><b>@route.StationCount</b><span>in @Rows row@(Rows == 1 ? "" : "s")</span></div>
+                        <div><small>LETTUCE CHECKED</small><b>@(route.StationCount * route.SideCount)</b><span>@(route.ScanSides == "Both" ? "left and right" : route.ScanSides.ToLowerInvariant() + " side")</span></div>
+                        <div><small>ROW LENGTH</small><b>@((Math.Max(0, Math.Min(route.StationCount, route.StopsPerRow) - 1) * route.StationSpacingCm / 100.0).ToString("0.##")) m</b><span>@route.StationSpacingCm cm apart</span></div>
+                        <div><small>FULL SWEEP</small><b>≈ @SweepText</b><span>@route.ScanIntervalSeconds s × @route.SideCount per stop + driving</span></div>
+                    </div>
+                }
+            </div>
+
+            <div class="save-row">
+                @if (S.HasActiveMission)
+                {
+                    <span class="muted">A mission is running: stop count, rows, spacing and sides apply to the next mission. Camera time and blocker settings apply now.</span>
+                }
+                <span class="@(routeOk ? "" : "bad")">@routeMessage</span>
+                <button type="button" class="btn btn-outline" @onclick="RevertRoute" disabled="@(!routeDirty)">Discard changes</button>
+                <button class="btn btn-primary" type="submit" id="save-route-btn" disabled="@savingRoute">@(savingRoute ? "Saving…" : "Save route setup")</button>
+            </div>
+        </EditForm>
+    }
+</section>
+
+<div class="content-grid monitoring-grid mt-20">
+    <section class="panel">
+        <div class="section-head"><div><h3>Power system</h3><p>Battery and estimated runtime</p></div></div>
+        @if (S.Connected && S.HasBattery)
+        {
+            <div class="battery-gauge">
+                <div class="battery-ring" style="background:conic-gradient(@(S.BatteryPercent > 30 ? "#16a34a" : S.BatteryPercent > 15 ? "#eab308" : "#ef4444") 0 @P(S.BatteryPercent)%,#e9f0ea @P(S.BatteryPercent)% 100%)"><b>@S.BatteryPercent.ToString("0")%</b></div>
+                <div>
+                    <b>@(S.BatteryPercent > 30 ? "Healthy charge" : S.BatteryPercent > 15 ? "Charge getting low" : "Low battery — dock now")</b>
+                    <small>Reported by the rover</small>
+                    <small>@Ui.LastSeen(S)</small>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="battery-gauge">
+                <div class="battery-ring" style="background:#e9f0ea"><b>—</b></div>
+                <div><b>No battery data</b><small>@(S.Connected ? "The rover isn't reporting its battery yet." : $"Rover offline · {Ui.LastSeen(S)}")</small></div>
+            </div>
+        }
+        <div class="link-card @(S.Connected ? S.Link : "offline")" id="link-card">
+            <span class="ic"><Icon Name="@Ui.LinkIcon(S)" Size="18" /></span>
+            <div>
+                <b>@Ui.LinkText(S)</b>
+                @if (!S.Connected)
+                {
+                    <span>@(S.HasActiveMission ? "It keeps driving the saved plan and stores what it sees. It uploads everything when Wi-Fi or mobile data is back." : "It uses Wi-Fi first, then mobile data. With neither, it still runs its saved plan and uploads later.")</span>
+                }
+                else if (S.Link == "cellular")
+                {
+                    <span>Wi-Fi is out of reach, so the rover is using its SIM's mobile data.</span>
+                }
+                else
+                {
+                    <span>Mobile data takes over if Wi-Fi drops. With no signal at all it works offline.</span>
+                }
+            </div>
+        </div>
+        <div class="divider"></div>
+        <h3>Sensor connectivity</h3>
+        <div class="sensor-grid">
+            @foreach (var s in Sensors)
+            {
+                <div class="sensor-card"><span class="sensor-indicator @s.State.ToString().ToLower()"></span><div><b>@s.Name</b><small>@s.Detail</small></div><strong class="@s.State.ToString().ToLower()">@s.State</strong></div>
+            }
+        </div>
+    </section>
+    <section class="panel">
+    <div class="section-head"><div><h3>Navigation event log</h3><p>Stops, camera checks, blockers and mission diagnostics · newest first</p></div><span class="muted">@events.Count events this session</span></div>
+    <div class="alert-list">
+        @if (events.Count == 0) {<p class="muted">No events yet.</p>}
+        @foreach (var e in events)
+        {
+            <div class="alert-row">
+                <span class="alert-symbol @e.Severity.ToString().ToLower()">@(e.Severity == AlertSeverity.Critical ? "!" : e.Severity == AlertSeverity.Warning ? "△" : "i")</span>
+                <div><b>@e.Title</b><p>@e.Message</p><small>@(Ui.Local(e.At).Date == DateTime.Today ? "Today" : Ui.Local(e.At).ToString("MMM d")) · @Ui.Local(e.At).ToString("HH:mm:ss")</small></div>
+            </div>
+        }
+    </div>
+</section>
+</div>
+
+@if (showConsent)
+{
+    <div class="modal-backdrop consent-pop" id="consent-pop">
+        <div class="consent-modal" role="dialog" aria-modal="true" aria-labelledby="consent-title">
+            <span class="consent-badge"><Icon Name="crosshair" Size="22" /></span>
+            <h2 id="consent-title">Location sharing agreement</h2>
+            <p>HydroRover needs your location to find your farm and guide the rover. Before you agree:</p>
+            <ul>
+                <li>Your farm is pinned <b>exactly where you are</b> when you share, so share it while you are at the farm. You can then nudge the pin a few metres, and nothing is saved until you press Save.</li>
+                <li>Only the farm pin you confirm is saved, not where you are or where you go.</li>
+                <li>"Show me live" displays your position on this map while the page is open, and is never saved.</li>
+                <li>To show place names (region, city, barangay) and to check the place is real, the point is looked up with OpenStreetMap.</li>
+                <li>Your answer is saved to your account. You can stop sharing at any time.</li>
+            </ul>
+            @if (consent == "Declined") { <p class="consent-again">You haven't agreed yet. This will keep coming back until you do.</p> }
+            <div class="button-row">
+                <button class="btn btn-primary" id="consent-yes" @onclick="() => SetConsent(true)">I agree, share my location</button>
+                <button class="btn btn-outline" id="consent-no" @onclick="() => SetConsent(false)">Not now</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private RoverState S => Live.State;
+    private List<NavEvent> events = [];
+    private string cameraUrl = "";
+    private bool mapReady;
+    private double lastLat, lastLng;
+    private bool lastFix;
+    private double maxSpeed = .6;
+    private List<double[]> trail = [];
+    private DotNetObjectReference<Monitoring>? self;
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    // farm map wizard: 0 = overview, 1 = location, 2 = rover loop, 3 = lettuce stops
+    private int step;
+    private int userId;
+    private string consent = "";
+    private bool showConsent, checkBusy, placeConfirmed;
+    private double? sharedAcc; // accuracy (m) of the location the owner shared this visit; the pin comes only from it
+    private PlaceCheck? placeCheck;
+    private int checkVersion;
+    private bool locating, saving, saveBad, liveMe, globeOn, addrBusy;
+    private double? pinLat, pinLng;
+    private string pinName = "", saveMsg = "", mapHint = "", addrError = "";
+    private PlaceAddress? addr;
+    private FarmMap savedMap = new();
+    private List<GeoPoint> loopPts = [];
+    private List<PlanStop> stopsList = [];
+    private double loopLen;
+    private bool planDone;
+    private string defaultSide = "Both";
+
+    // route setup
+    private RouteSetup? route;
+    private EditContext? routeContext;
+    private bool routeDirty, savingRoute, routeOk = true;
+    private string routeMessage = "";
+
+    /// <summary>The rover's own GPS position is shown only while it is connected and reports a fix.</summary>
+    private bool Fix => S.Connected && S.HasGpsFix && (S.Latitude != 0 || S.Longitude != 0);
+
+    private static string P(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
+
+    private bool PinValid => pinLat is >= -90 and <= 90 && pinLng is >= -180 and <= 180;
+
+    private bool Accepted => consent == "Accepted";
+    /// <summary>The farm pin can be saved only on a real place: verified, or unclear and confirmed by the owner.</summary>
+    private bool PlaceOk => !checkBusy && placeCheck != null && (placeCheck.Status == "ok" || (placeCheck.Status is "warn" or "unknown" && placeConfirmed));
+    private string CheckTitle => placeCheck?.Status switch { "ok" => "Real place.", "warn" => "Check this spot.", "bad" => "Not a place.", _ => "Couldn't check." };
+    private string ConsentText => consent switch { "Accepted" => "Shared", "Declined" => "Not shared", _ => "Not asked yet" };
+    private string FarmTitle => string.IsNullOrWhiteSpace(S.FarmName) ? (string.IsNullOrWhiteSpace(S.FarmPlace) ? "Farm" : S.FarmPlace) : S.FarmName;
+    private static string C(double v) => v.ToString("0.000000", CultureInfo.InvariantCulture);
+    private static string SideLabel(string side) => side == "Both" ? "◀ Both ▶" : side == "Left" ? "◀ Left" : "Right ▶";
+    private int LettuceChecks => stopsList.Sum(x => x.Side == "Both" ? 2 : 1);
+    private string SideCounts
+    {
+        get
+        {
+            var l = stopsList.Count(x => x.Side == "Left"); var r = stopsList.Count(x => x.Side == "Right"); var b = stopsList.Count(x => x.Side == "Both");
+            return string.Join(" · ", new[] { (b, "both sides"), (l, "left only"), (r, "right only") }.Where(x => x.Item1 > 0).Select(x => $"{x.Item1} {x.Item2}")) is { Length: > 0 } t ? t : "no stops";
+        }
+    }
+    private bool PlanDirty => savedMap.LoopJson != Json(loopPts) || savedMap.StopsJson != Json(stopsList);
+    private static string Json<T>(List<T> items) { var m = new FarmMap(); if (items is List<GeoPoint> g) { m.SetLoop(g); return m.LoopJson; } m.SetStops((List<PlanStop>)(object)items); return m.StopsJson; }
+
+    private IEnumerable<(int N, string Label, bool Done)> Steps =>
+    [
+        (1, "Farm location", S.FarmLocationSet),
+        (2, "Rover loop", savedMap.GetLoop().Count >= 2),
+        (3, "Lettuce stops", planDone),
+    ];
+
+    private string HeaderText => step switch
+    {
+        1 => "Step 1 of 3 · share your location while you're at the farm: the pin goes exactly there.",
+        2 => $"Step 2 of 3 · draw the loop the rover drives (up to {FarmMap.MaxLoopPoints} points).",
+        3 => "Step 3 of 3 · pin every lettuce stop on the loop, then press Done.",
+        _ => S.FarmLocationSet ? $"{FarmTitle} · {C(S.FarmLatitude)}, {C(S.FarmLongitude)}" : "No farm location yet",
+    };
+
+    private string GlobeTip => !Accepted ? "Touring the world · share your location to pin your farm" : locating ? "Finding you…" : "Press \"Pin my farm here\" to use your location";
+
+    private static string AddressLine(PlaceAddress? a) => a == null ? "Place name not looked up" :
+        string.Join(", ", new[] { a.Barangay, a.City, a.Province, a.Region, a.Country }.Where(x => !string.IsNullOrWhiteSpace(x))) is { Length: > 0 } t ? t : "No place name found";
+
+
+    private RenderFragment AddressTable(PlaceAddress? a, bool busy) => @<div class="addr-table">
+        @foreach (var (label, value) in new[] { ("Country", a?.Country), ("Region", a?.Region), ("Province", a?.Province), ("City / municipality", a?.City), ("Barangay", a?.Barangay) })
+        {
+            <div><span>@label</span><b>@(busy ? "Looking up…" : string.IsNullOrWhiteSpace(value) ? "—" : value)</b></div>
+        }
+        <small>Place names from OpenStreetMap. They can be approximate.</small>
+    </div>;
+
+    private int Rows => route == null ? 1 : (int)Math.Ceiling(Math.Max(1, route.StationCount) / (double)Math.Max(1, route.StopsPerRow));
+
+    private string SweepText
+    {
+        get
+        {
+            if (route == null) return "";
+            if (planDone)
+            {
+                var looks = LettuceChecks * route.ScanIntervalSeconds + stopsList.Count * 2; // + turning the camera
+                var driving = loopLen / Math.Max(.05, maxSpeed * .31);
+                var t = looks + driving;
+                return t < 90 ? $"{t:0} s" : $"{Math.Ceiling(t / 60):0} min";
+            }
+            var stops = Math.Max(1, route.StationCount);
+            var drive = Math.Max(1, Math.Ceiling(route.StationSpacingCm / 100.0 / Math.Max(.05, maxSpeed * .31)));
+            var secs = stops * (route.ScanIntervalSeconds * route.SideCount) + (stops - 1) * drive;
+            return secs < 90 ? $"{secs:0} s" : $"{Math.Ceiling(secs / 60):0} min";
+        }
+    }
+
+    private IEnumerable<SensorStatus> Sensors
+    {
+        get
+        {
+            var on = System.Numerics.BitOperations.PopCount((uint)S.LineSensorMask);
+            yield return S.Connected
+                ? new SensorStatus { Name = "Rover link", State = SensorState.OK, Detail = $"Online · {Ui.LastSeen(S)}" }
+                : new SensorStatus { Name = "Rover link", State = SensorState.Fault, Detail = $"Offline · {Ui.LastSeen(S)}" };
+            yield return string.IsNullOrWhiteSpace(cameraUrl)
+                ? new SensorStatus { Name = "Phone camera", State = SensorState.Warning, Detail = "No stream URL set" }
+                : new SensorStatus { Name = "Phone camera", State = SensorState.OK, Detail = "Overhead stream configured" };
+            yield return !S.Connected || !S.HasLineSensors
+                ? new SensorStatus { Name = "Line sensors", State = SensorState.Warning, Detail = "No data" }
+                : new SensorStatus { Name = "Line sensors", State = on == 0 ? SensorState.Fault : SensorState.OK, Detail = $"5-channel · {Ui.LineLabel(S.LineSensorMask)}" };
+            yield return !S.Connected || !S.HasObstacleReading
+                ? new SensorStatus { Name = "Ultrasonic", State = SensorState.Warning, Detail = S.ObstacleCheckEnabled ? "No data" : "No data · blocker check off" }
+                : !S.ObstacleCheckEnabled
+                    ? new SensorStatus { Name = "Ultrasonic", State = SensorState.Warning, Detail = $"{Ui.Obstacle(S)} · blocker check off" }
+                    : S.ObstacleDetected
+                        ? new SensorStatus { Name = "Ultrasonic", State = SensorState.Warning, Detail = $"Object {Ui.Obstacle(S)} ahead" }
+                        : new SensorStatus { Name = "Ultrasonic", State = SensorState.OK, Detail = $"Clear · {Ui.Obstacle(S)}" };
+            yield return !S.Connected
+                ? new SensorStatus { Name = "GPS module", State = SensorState.Warning, Detail = "No data" }
+                : S.HasGpsFix
+                    ? new SensorStatus { Name = "GPS module", State = SensorState.OK, Detail = "Fix" }
+                    : new SensorStatus { Name = "GPS module", State = SensorState.Fault, Detail = "No fix" };
+            yield return !S.Connected
+                ? new SensorStatus { Name = "Motor driver", State = SensorState.Warning, Detail = "No data" }
+                : S.EmergencyStopActive
+                    ? new SensorStatus { Name = "Motor driver", State = SensorState.Fault, Detail = "Stopped by E-stop" }
+                    : new SensorStatus { Name = "Motor driver", State = SensorState.OK, Detail = S.SpeedMps > 0 ? $"Driving · {Ui.Speed(S)}" : "Stopped" };
+        }
+    }
+
+    /// <summary>Top-down sketch of the route: snaking rows, a dot per stop, lettuce on the sides being checked, and the rover.</summary>
+    private RenderFragment RoutePreview => builder =>
+    {
+        if (route == null) return;
+        var per = Math.Clamp(route.StopsPerRow, 1, 50);
+        var total = Math.Clamp(route.StationCount, 1, 100);
+        var rows = (int)Math.Ceiling(total / (double)per);
+        const int maxCols = 16, maxRows = 6;
+        var cols = Math.Min(per, maxCols);
+        var shownRows = Math.Min(rows, maxRows);
+        const double gx = 46, gy = 64, padX = 44, padY = 34;
+        var w = padX * 2 + Math.Max(1, cols - 1) * gx;
+        var h = padY * 2 + (shownRows - 1) * gy;
+        var left = route.ScanSides is "Left" or "Both";
+        var right = route.ScanSides is "Right" or "Both";
+        var active = S.HasActiveMission ? Math.Min(S.StationsCompleted, total - 1) : -1;
+
+        (double X, double Y) Pos(int k)
+        {
+            var r = k / per; var c = k % per;
+            if (r % 2 == 1) c = per - 1 - c;
+            return (padX + Math.Min(c, maxCols - 1) * gx, padY + r * gy);
+        }
+        static string F(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
+
+        var seq = 0;
+        builder.OpenElement(seq++, "svg");
+        builder.AddAttribute(seq++, "viewBox", $"0 0 {F(w)} {F(h)}");
+        builder.AddAttribute(seq++, "class", "route-svg");
+        builder.AddAttribute(seq++, "role", "img");
+        builder.AddAttribute(seq++, "aria-label", $"Route preview: {total} stops in {rows} rows");
+
+        var last = Math.Min(total, shownRows * per) - 1;
+        var d = new System.Text.StringBuilder();
+        for (var k = 0; k <= last; k++) { var p = Pos(k); d.Append(k == 0 ? "M" : " L").Append(F(p.X)).Append(' ').Append(F(p.Y)); }
+        builder.OpenElement(seq++, "path"); builder.AddAttribute(seq++, "d", d.ToString()); builder.AddAttribute(seq++, "class", "route-path"); builder.CloseElement();
+
+        for (var k = 0; k <= last; k++)
+        {
+            var (x, y) = Pos(k);
+            var done = active >= 0 && k < active;
+            // Left/right are relative to the direction of travel, so they swap on screen on rows driven back.
+            var reverse = (k / per) % 2 == 1;
+            foreach (var (show, dy) in new[] { (left, reverse ? 18.0 : -18.0), (right, reverse ? -18.0 : 18.0) })
+            {
+                builder.OpenElement(seq++, "circle");
+                builder.AddAttribute(seq++, "cx", F(x)); builder.AddAttribute(seq++, "cy", F(y + dy)); builder.AddAttribute(seq++, "r", "7");
+                builder.AddAttribute(seq++, "class", show ? (done ? "route-plant done" : "route-plant on") : "route-plant off");
+                builder.CloseElement();
+            }
+            builder.OpenElement(seq++, "circle");
+            builder.AddAttribute(seq++, "cx", F(x)); builder.AddAttribute(seq++, "cy", F(y)); builder.AddAttribute(seq++, "r", k == active ? "7" : "4.5");
+            builder.AddAttribute(seq++, "class", k == active ? "route-stop now" : done ? "route-stop done" : "route-stop");
+            builder.CloseElement();
+            if (k == 0 || (k == last && last > 0))
+            {
+                builder.OpenElement(seq++, "text");
+                var outward = k == 0 ? -1 : ((k / per) % 2 == 0 ? 1 : -1); // labels sit beyond the row's end
+                builder.AddAttribute(seq++, "x", F(x + outward * 28));
+                builder.AddAttribute(seq++, "y", F(y + 4));
+                builder.AddAttribute(seq++, "class", "route-label");
+                builder.AddContent(seq++, k == 0 ? "Start" : (last + 1 < total ? "…" : "End"));
+                builder.CloseElement();
+            }
+        }
+        builder.CloseElement();
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        Live.OnChange += Changed;
+        Live.DataChanged += OnData;
+        var settings = await SettingsService.GetAsync();
+        cameraUrl = settings.CameraStreamUrl;
+        maxSpeed = settings.MaxSpeed;
+        LoadRoute(settings);
+        var readings = await Telemetry.GetTrailAsync(60);
+        trail = readings.Select(r => new[] { r.Latitude, r.Longitude }).ToList();
+        events = Rover.RecentEvents(15).ToList();
+        LoadPlan(await FarmMaps.GetAsync());
+        if (AuthState != null && int.TryParse((await AuthState).User.FindFirstValue(ClaimTypes.NameIdentifier), out var id))
+        {
+            userId = id;
+            consent = await Auth.GetLocationConsentAsync(id);
+        }
+        if (S.FarmLocationSet) (pinLat, pinLng, pinName) = (Math.Round(S.FarmLatitude, 6), Math.Round(S.FarmLongitude, 6), S.FarmName);
+    }
+
+    private void LoadPlan(FarmMap m)
+    {
+        savedMap = m;
+        loopPts = m.GetLoop();
+        stopsList = m.GetStops();
+        planDone = m.PlanDone && stopsList.Count > 0;
+        addr = string.IsNullOrEmpty(m.Country + m.Region + m.Province + m.City + m.Barangay) ? null : new PlaceAddress(m.Country, m.Region, m.Province, m.City, m.Barangay, null);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (!first) return;
+        self = DotNetObjectReference.Create(this);
+        if (Fix) trail.Add([S.Latitude, S.Longitude]);
+        try
+        {
+            mapReady = await JS.InvokeAsync<bool>("hydroFarm.init", "farm-map", new
+            {
+                hasFix = Fix,
+                lat = S.Latitude,
+                lng = S.Longitude,
+                trail,
+                farm = S.FarmLocationSet ? new[] { S.FarmLatitude, S.FarmLongitude } : null,
+                loop = loopPts,
+                stops = stopsList
+            }, self);
+            (lastLat, lastLng, lastFix) = (S.Latitude, S.Longitude, Fix);
+            if (mapReady) loopLen = await JS.InvokeAsync<double>("hydroFarm.length");
+        }
+        catch (JSException) { /* map script unavailable; telemetry cards still update */ }
+        OpenConsent(); // asked on every visit until they agree
+        StateHasChanged();
+        if (!S.FarmLocationSet) { await GoStep(1); StateHasChanged(); }
+    }
+
+    private void Changed() => _ = InvokeAsync(async () =>
+    {
+        events = Rover.RecentEvents(15).ToList();
+        StateHasChanged();
+        if (mapReady && (S.Latitude != lastLat || S.Longitude != lastLng || Fix != lastFix))
+        {
+            (lastLat, lastLng, lastFix) = (S.Latitude, S.Longitude, Fix);
+            await Map("hydroFarm.update", S.Latitude, S.Longitude, Fix);
+        }
+    });
+
+    private void OnData() => _ = InvokeAsync(async () =>
+    {
+        var s = await SettingsService.GetAsync();
+        cameraUrl = s.CameraStreamUrl;
+        maxSpeed = s.MaxSpeed;
+        StateHasChanged();
+    });
+
+    // ───────────── farm map wizard ─────────────
+
+    private async Task GoStep(int n)
+    {
+        step = n; mapHint = ""; saveMsg = "";
+        if (n != 1) await HideGlobe();
+        switch (n)
+        {
+            case 1:
+                OpenConsent();
+                if (S.FarmLocationSet && pinLat is null) (pinLat, pinLng, pinName) = (Math.Round(S.FarmLatitude, 6), Math.Round(S.FarmLongitude, 6), S.FarmName);
+                await Map("hydroFarm.setMode", "pin");
+                if (!S.FarmLocationSet && pinLat is null)
+                {
+                    await ShowGlobe();
+                    if (Accepted) await FindMe();
+                }
+                else if (pinLat is not null && placeCheck == null && !checkBusy) await LookupPin();
+                break;
+            case 2: await Map("hydroFarm.setMode", "loop"); break;
+            case 3: await Map("hydroFarm.setDefaultSide", defaultSide); await Map("hydroFarm.setMode", "stops"); break;
+            default: await Map("hydroFarm.setMode", "view"); break;
+        }
+    }
+
+    private Task StepClicked(int n) =>
+        n == step || (n == 2 && !S.FarmLocationSet) || (n == 3 && loopPts.Count < 2) ? Task.CompletedTask : GoStep(n);
+
+    private Task FocusMap() => Map("hydroFarm.focus", Fix ? "rover" : "all");
+
+    private async Task EditStopsFromRoute()
+    {
+        await GoStep(3);
+        await JS.InvokeVoidAsync("eval", "document.getElementById('farm-setup')?.scrollIntoView({behavior:'smooth'})");
+    }
+
+    // location sharing agreement
+    private void OpenConsent() { if (!Accepted) showConsent = true; }
+
+    private async Task SetConsent(bool accept)
+    {
+        if (userId > 0) await Auth.SetLocationConsentAsync(userId, accept);
+        consent = accept ? "Accepted" : "Declined";
+        showConsent = false;
+        if (accept && step == 1) await FindMe();
+        if (!accept && step == 1 && pinLat is null) await ShowGlobe();
+        else if (liveMe) { liveMe = false; await Map("hydroFarm.watchMe", false); }
+    }
+
+    private async Task ToggleLive(ChangeEventArgs e)
+    {
+        liveMe = e.Value is true;
+        await Map("hydroFarm.watchMe", liveMe && Accepted);
+    }
+
+    private async Task FindMe()
+    {
+        if (!Accepted) { OpenConsent(); return; }
+        if (!mapReady) return;
+        locating = true; mapHint = "";
+        StateHasChanged();
+        try
+        {
+            var p = await JS.InvokeAsync<double[]>("hydroFarm.locate");
+            if (globeOn)
+            {
+                await Map("hydroFarm.globeTo", p[0], p[1]);
+                await Task.Delay(1800); // let the globe fly to them before switching to the map
+                await HideGlobe();
+            }
+            sharedAcc = p[2];
+            (pinLat, pinLng) = (Math.Round(p[0], 6), Math.Round(p[1], 6));
+            addr = null; addrError = "";
+            await Map("hydroFarm.setShared", p[0], p[1], p[2]);
+            await Map("hydroFarm.setPin", p[0], p[1], true);
+            await Map("hydroFarm.setMode", "pin");
+            locating = false;
+            await LookupPin();
+        }
+        catch (JSException ex) { mapHint = ex.Message.Split('\n')[0]; }
+        finally { locating = false; }
+    }
+
+    // globe
+    private async Task ShowGlobe()
+    {
+        if (!mapReady) return;
+        globeOn = true;
+        StateHasChanged();
+        try { globeOn = await JS.InvokeAsync<bool>("hydroFarm.showGlobe", "farm-globe"); }
+        catch (JSException) { globeOn = false; }
+        if (!globeOn) mapHint = "The globe could not load. You can still share your location to pin your farm.";
+    }
+
+    private async Task HideGlobe()
+    {
+        if (!globeOn) return;
+        globeOn = false;
+        await Map("hydroFarm.hideGlobe");
+    }
+
+    // farm pin on the map
+    [JSInvokable]
+    public Task OnPinMoved(double lat, double lng) => InvokeAsync(async () =>
+    {
+        (pinLat, pinLng) = (Math.Round(lat, 6), Math.Round(lng, 6));
+        saveMsg = "";
+        StateHasChanged();
+        await LookupPin();
+        StateHasChanged();
+    });
+
+    private async Task LookupPin()
+    {
+        if (!PinValid) return;
+        addrBusy = checkBusy = true; addrError = ""; placeCheck = null; placeConfirmed = false;
+        StateHasChanged();
+        var (lat, lng) = (pinLat!.Value, pinLng!.Value);
+        var v = ++checkVersion;
+        PlaceCheck c;
+        try { c = await JS.InvokeAsync<PlaceCheck>("hydroFarm.checkPlace", lat, lng); }
+        catch (Exception ex) when (ex is JSException or TaskCanceledException)
+        { c = new PlaceCheck("unknown", "The map service didn't answer, so this spot couldn't be checked.", null, 0); }
+        if (v != checkVersion || pinLat != lat || pinLng != lng) return;
+        placeCheck = c; addr = c.Address ?? addr; addrBusy = checkBusy = false;
+    }
+
+    private async Task SaveLocation()
+    {
+        if (!PinValid || !PlaceOk) return;
+        saving = true; saveMsg = "";
+        try
+        {
+            var s = await SettingsService.GetAsync();
+            s.FarmLatitude = pinLat; s.FarmLongitude = pinLng; s.FarmName = (pinName ?? "").Trim();
+            await SettingsService.SaveAsync(s);
+            var m = await FarmMaps.GetAsync();
+            m.SetAddress(addr);
+            await FarmMaps.SaveAsync(m);
+            savedMap = m;
+            await Rover.ApplyFarmMapAsync(m, s);
+            await Map("hydroFarm.setPin", pinLat!.Value, pinLng!.Value, false);
+            await GoStep(2);
+            saveMsg = "Location saved."; saveBad = false;
+        }
+        catch (Exception ex) { saveMsg = "Could not save: " + ex.Message; saveBad = true; }
+        finally { saving = false; }
+    }
+
+    // loop and stops (the map reports every change)
+    [JSInvokable]
+    public Task OnLoopChanged(List<GeoPoint> points, double lengthM) => InvokeAsync(() =>
+    {
+        loopPts = points; loopLen = lengthM; saveMsg = "";
+        StateHasChanged();
+    });
+
+    [JSInvokable]
+    public Task OnStopsChanged(List<PlanStop> stops) => InvokeAsync(() =>
+    {
+        stopsList = stops; saveMsg = "";
+        StateHasChanged();
+    });
+
+    [JSInvokable]
+    public Task OnMapHint(string text) => InvokeAsync(() => { mapHint = text; StateHasChanged(); });
+
+    private async Task SetDefaultSide(string side)
+    {
+        defaultSide = side;
+        await Map("hydroFarm.setDefaultSide", side);
+    }
+
+    private async Task<bool> SavePlan(bool done)
+    {
+        saving = true; saveMsg = "";
+        try
+        {
+            var m = await FarmMaps.GetAsync();
+            m.SetLoop(loopPts);
+            m.SetStops(stopsList);
+            m.PlanDone = done && stopsList.Count > 0 && loopPts.Count >= 2;
+            await FarmMaps.SaveAsync(m);
+            AppSettings? s = null;
+            if (m.PlanDone)
+            {
+                s = await SettingsService.GetAsync();
+                s.StationCount = Math.Clamp(stopsList.Count, 1, FarmMap.MaxStops);
+                await SettingsService.SaveAsync(s);
+                LoadRoute(s);
+            }
+            await Rover.ApplyFarmMapAsync(m, s);
+            LoadPlan(m);
+            return true;
+        }
+        catch (Exception ex) { saveMsg = "Could not save: " + ex.Message; saveBad = true; return false; }
+        finally { saving = false; }
+    }
+
+    private async Task SaveLoop()
+    {
+        // Changing the loop or the stops makes the plan a draft again until Done is pressed.
+        var keepDone = planDone && !PlanDirty;
+        if (await SavePlan(keepDone)) { await GoStep(3); saveMsg = keepDone ? "Loop saved." : "Loop saved. Now pin the lettuce stops."; saveBad = false; }
+    }
+
+    private async Task SaveDraft()
+    {
+        if (await SavePlan(false)) { saveMsg = $"Draft saved at {DateTime.Now:HH:mm:ss}. Press Done when every stop is plotted."; saveBad = false; }
+    }
+
+    private async Task DonePlotting()
+    {
+        if (await SavePlan(true)) { await GoStep(0); saveMsg = $"All {stopsList.Count} stops plotted and sent to the rover."; saveBad = false; }
+    }
+
+    private async Task DiscardPlan()
+    {
+        var m = await FarmMaps.GetAsync();
+        LoadPlan(m);
+        await Map("hydroFarm.load", loopPts, stopsList);
+        saveMsg = "Changes discarded."; saveBad = false;
+    }
+
+    private async Task Map(string fn, params object?[] args)
+    {
+        if (!mapReady) return;
+        try { await JS.InvokeVoidAsync(fn, args); } catch (JSException) { } catch (JSDisconnectedException) { } catch (TaskCanceledException) { }
+    }
+
+    // ───────────── route setup ─────────────
+
+    private void LoadRoute(AppSettings s)
+    {
+        route = RouteSetup.From(s);
+        routeContext = new EditContext(route);
+        routeContext.OnFieldChanged += (_, _) => { routeDirty = true; routeMessage = ""; };
+        routeContext.OnValidationStateChanged += (_, _) =>
+        {
+            if (routeContext.GetValidationMessages().Any()) { routeOk = false; routeMessage = "Please fix the highlighted fields."; }
+        };
+    }
+
+    private void SetSides(string side)
+    {
+        if (route == null || route.ScanSides == side) return;
+        route.ScanSides = side;
+        routeContext?.NotifyFieldChanged(routeContext.Field(nameof(RouteSetup.ScanSides)));
+    }
+
+    private void SecsSlid(ChangeEventArgs e)
+    {
+        if (route == null || !int.TryParse(e.Value?.ToString(), out var v)) return;
+        route.ScanIntervalSeconds = v;
+        routeContext?.NotifyFieldChanged(routeContext.Field(nameof(RouteSetup.ScanIntervalSeconds)));
+    }
+
+    private async Task SaveRoute()
+    {
+        if (route == null) return;
+        savingRoute = true;
+        try
+        {
+            var s = await SettingsService.GetAsync();
+            route.ApplyTo(s);
+            await SettingsService.SaveAsync(s);
+            await Rover.ApplySettingsAsync(s);
+            routeDirty = false; routeOk = true;
+            routeMessage = $"Route saved at {DateTime.Now:HH:mm:ss} and sent to the rover.";
+        }
+        catch (Exception ex) { routeOk = false; routeMessage = "Could not save: " + ex.Message; }
+        finally { savingRoute = false; }
+    }
+
+    private async Task RevertRoute()
+    {
+        LoadRoute(await SettingsService.GetAsync());
+        routeDirty = false; routeOk = true;
+        routeMessage = "Changes discarded.";
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        Live.OnChange -= Changed;
+        Live.DataChanged -= OnData;
+        if (mapReady) try { await JS.InvokeVoidAsync("hydroFarm.dispose"); } catch { }
+        self?.Dispose();
+    }
+}

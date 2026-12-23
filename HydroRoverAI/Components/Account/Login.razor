@@ -1,0 +1,92 @@
+@page "/login"
+@layout AuthLayout
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@using Microsoft.AspNetCore.Http
+@inject IAuthService Auth
+@inject NavigationManager Nav
+
+<PageTitle>Log in · HydroRover AI</PageTitle>
+
+<div class="auth-head">
+    <span class="auth-icon"><Lettuce Pot="false" Width="40" Height="34" /></span>
+    <h1>Welcome back</h1>
+    <p>Log in to check on your lettuce.</p>
+</div>
+
+@if (LoggedOut == 1) {<div class="auth-note ok">You've been logged out.</div>}
+@if (Registered == 1) {<div class="auth-note ok">Account created — log in to continue.</div>}
+@if (!string.IsNullOrEmpty(error)) {<div class="auth-note bad">@error</div>}
+
+<EditForm Model="Input" method="post" OnValidSubmit="LoginUser" FormName="login" class="auth-form">
+    <DataAnnotationsValidator />
+    <label class="auth-label" for="email">Email</label>
+    <div class="auth-input"><Icon Name="mail" Size="16" /><InputText id="email" @bind-Value="Input!.Email" autocomplete="username" placeholder="you@example.com" /></div>
+    <ValidationMessage For="() => Input!.Email" />
+
+    <label class="auth-label" for="password">Password</label>
+    <div class="auth-input"><Icon Name="lock" Size="16" /><InputText id="password" type="password" @bind-Value="Input!.Password" autocomplete="current-password" placeholder="Your password" /></div>
+    <ValidationMessage For="() => Input!.Password" />
+
+    <label class="auth-check"><InputCheckbox @bind-Value="Input!.RememberMe" /> Keep me logged in</label>
+    <input type="hidden" name="ReturnUrl" value="@ReturnUrl" />
+    <button type="submit" class="btn btn-primary auth-submit">Log in <Icon Name="arrow-right" Size="15" /></button>
+</EditForm>
+
+<p class="auth-switch">New to HydroRover? <a href="@RegisterLink">Create an account</a></p>
+
+@code {
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+    [SupplyParameterFromForm] private LoginModel? Input { get; set; }
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+    [SupplyParameterFromQuery] private int? LoggedOut { get; set; }
+    [SupplyParameterFromQuery] private int? Registered { get; set; }
+
+    private string? error;
+    private string RegisterLink => string.IsNullOrEmpty(ReturnUrl) ? "/register" : $"/register?returnUrl={Uri.EscapeDataString(ReturnUrl)}";
+
+    private sealed class LoginModel
+    {
+        [Required(ErrorMessage = "Enter your email."), EmailAddress(ErrorMessage = "Enter a valid email address.")]
+        public string Email { get; set; } = "";
+        [Required(ErrorMessage = "Enter your password.")]
+        public string Password { get; set; } = "";
+        public bool RememberMe { get; set; }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+        // Already logged in? Skip the form.
+        if (HttpMethods.IsGet(HttpContext.Request.Method) && HttpContext.User.Identity?.IsAuthenticated == true)
+            Nav.NavigateTo(SafeReturn(ReturnUrl));
+        await Task.CompletedTask;
+    }
+
+    private async Task LoginUser()
+    {
+        var user = await Auth.ValidateAsync(Input!.Email, Input!.Password);
+        if (user == null)
+        {
+            error = "That email and password don't match an account.";
+            return;
+        }
+        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, Auth.CreatePrincipal(user),
+            new AuthenticationProperties
+            {
+                // "Keep me logged in": the login lasts until they log out. It renews on every visit, so it only ends after a year without using the app.
+                IsPersistent = Input!.RememberMe,
+                ExpiresUtc = Input!.RememberMe ? DateTimeOffset.UtcNow.AddDays(365) : null,
+                AllowRefresh = true
+            });
+        Nav.NavigateTo(SafeReturn(ReturnUrl), forceLoad: true);
+    }
+
+    /// <summary>Only allow redirects back into this app, never to another site.</summary>
+    internal static string SafeReturn(string? url) =>
+        !string.IsNullOrEmpty(url) && url.StartsWith('/') && !url.StartsWith("//") && !url.StartsWith("/\\") && !url.StartsWith("/login") && !url.StartsWith("/register") && !url.StartsWith("/welcome")
+            ? url : "/";
+}

@@ -1,0 +1,35 @@
+@inherits LayoutComponentBase
+@inject NavigationManager Nav
+
+@* One page: a single card with the rover scene on a green top and the log in / create account form below. *@
+<div class="auth-one">
+    <div class="auth-one-glow g1"></div>
+    <div class="auth-one-glow g2"></div>
+    <div class="auth-card">
+        <div class="auth-card-top">
+            <a href="/welcome" class="auth-brand">
+                <span class="hnav-logo"><Lettuce Pot="false" Width="30" Height="26" /></span>
+                <span><b>HydroRover</b></span>
+            </a>
+            <HydroScene Class="auth-scene" />
+        </div>
+        <div class="auth-card-body">
+            <nav class="auth-tabs" aria-label="Log in or create an account">
+                <a href="@TabLink("/login")" class="@(IsRegister ? "" : "on")" aria-current="@(IsRegister ? null : "page")">Log in</a>
+                <a href="@TabLink("/register")" class="@(IsRegister ? "on" : "")" aria-current="@(IsRegister ? "page" : null)">Create account</a>
+            </nav>
+            @Body
+        </div>
+    </div>
+</div>
+
+@code {
+    private bool IsRegister => Nav.ToBaseRelativePath(Nav.Uri).StartsWith("register", StringComparison.OrdinalIgnoreCase);
+
+    private string TabLink(string path)
+    {
+        var q = new Uri(Nav.Uri).Query;
+        var ret = System.Web.HttpUtility.ParseQueryString(q)["returnUrl"];
+        return string.IsNullOrEmpty(ret) ? path : $"{path}?returnUrl={Uri.EscapeDataString(ret)}";
+    }
+}

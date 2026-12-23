@@ -1,0 +1,167 @@
+@page "/settings"
+@inject ISettingsService SettingsService
+@inject IRoverService Rover
+
+<PageTitle>Settings · HydroRover AI</PageTitle>
+
+<div class="page-heading">
+    <div><div class="eyebrow">CONFIGURATION / SYSTEM</div><h1>Settings</h1><p>Configure rover connectivity, speed, and notifications.</p></div>
+    <span class="result-pill @(dirty ? "sick" : "healthy")">@(dirty ? "UNSAVED CHANGES" : "SAVED")</span>
+</div>
+
+@if (settings == null)
+{
+    <div class="panel skeleton">Loading configuration…</div>
+}
+else
+{
+    <EditForm EditContext="editContext" OnValidSubmit="Save">
+        <DataAnnotationsValidator />
+        <div class="settings-grid">
+            <section class="panel">
+                <h3>Rover connection</h3>
+                <p class="panel-sub">The rover connects to this dashboard and sends its status to <code>/api/rover/telemetry</code>. The address below is only used for the reachability test.</p>
+                <label class="field-label">Host / IP address</label>
+                <InputText class="form-control" @bind-Value="settings.RoverHost" placeholder="Rover IP address, e.g. 192.168.1.20" />
+                <ValidationMessage For="() => settings.RoverHost" />
+                <label class="field-label">Port</label>
+                <InputNumber class="form-control" @bind-Value="settings.Port" />
+                <ValidationMessage For="() => settings.Port" />
+                <label class="field-label">Phone camera stream URL (overhead, above the lettuce)</label>
+                <InputText class="form-control" @bind-Value="settings.CameraStreamUrl" placeholder="http://192.168.1.50:8080/video" />
+                <p class="panel-sub">Use an IP-camera app on the phone (for example one that serves MJPEG over Wi-Fi). The phone and this computer must be on the same network.</p>
+                <div class="test-row">
+                    <button type="button" class="btn btn-outline" @onclick="Test" disabled="@testing"><Icon Name="refresh" Size="14" Class="@(testing ? "spin" : "")" /> @(testing ? "Testing…" : "Test connection")</button>
+                    @if (test != null)
+                    {
+                        <span class="inline-feedback @(test.Success ? "ok" : "bad")">@(test.Success ? "✓" : "✕") @test.Message</span>
+                    }
+                </div>
+            </section>
+
+            <section class="panel">
+                <h3>Operation parameters</h3>
+                <p class="panel-sub">Safe movement limits. Sent to the rover when you save.</p>
+                <label class="field-label">Default operation mode (on startup)</label>
+                <InputSelect class="form-control" @bind-Value="settings.DefaultMode"><option>Autonomous</option><option>Manual</option></InputSelect>
+                <label class="field-label">Maximum speed (m/s) · 0.1 – 2.0</label>
+                <InputNumber class="form-control" @bind-Value="settings.MaxSpeed" step="0.1" />
+                <ValidationMessage For="() => settings.MaxSpeed" />
+            </section>
+
+            <section class="panel moved-panel">
+                <h3>Farm location & scan route</h3>
+                <p class="panel-sub">These live next to the map so you can see the route while you set it.</p>
+                <ul class="moved-list">
+                    <li><b>Farm location</b><span>@(settings.FarmLatitude is double la && settings.FarmLongitude is double lo ? $"{la:0.000000}, {lo:0.000000}" : "Not pinned yet")</span></li>
+                    <li><b>Stops</b><span>@settings.StationCount stops · @settings.StopsPerRow per row · @settings.StationSpacingCm cm apart</span></li>
+                    <li><b>Camera check</b><span>@(settings.ScanSides == "Both" ? "Left and right" : settings.ScanSides + " side") · @settings.ScanIntervalSeconds s per lettuce</span></li>
+                    <li><b>Blocker check</b><span>@(settings.ObstacleCheckEnabled ? $"On · stop under {settings.ObstacleStopCm} cm · wait {settings.ObstacleWaitSeconds} s" : "Off")</span></li>
+                </ul>
+                <a class="btn btn-outline" href="/monitoring"><Icon Name="pin" Size="14" /> Open rover location & setup</a>
+            </section>
+
+            <section class="panel">
+                <h3>Operator & notifications</h3>
+                <p class="panel-sub">Your name appears on the overview greeting. Pop-up alerts follow these switches.</p>
+                <label class="field-label">Operator name</label>
+                <InputText class="form-control" @bind-Value="settings.OperatorName" placeholder="Optional" />
+                <label class="field-label">Email</label>
+                <InputText class="form-control" @bind-Value="settings.Email" placeholder="Optional" />
+                <label class="check-line"><InputCheckbox @bind-Value="settings.AlertNotifications" /> Show pop-up alert notifications</label>
+                <label class="check-line"><InputCheckbox @bind-Value="settings.CriticalOnly" disabled="@(!settings.AlertNotifications)" /> Critical alerts only</label>
+            </section>
+
+            <section class="panel model-panel">
+                <div><h3>AI model</h3><p class="panel-sub">No model data is bundled. Detections appear when your model or dataset import posts them to the API.</p></div>
+                <span class="result-pill sick">NOT CONNECTED</span>
+                <div class="model-grid api-help">
+                    <div><small>ENDPOINT</small><b>POST /api/detections</b></div>
+                    <div><small>FORMAT</small><b>JSON</b></div>
+                    <div><small>RESULT VALUES</small><b>Healthy · VisibleSymptoms</b></div>
+                    <div class="span-all"><small>EXAMPLE BODY</small><code>{"plantId":"L-01","station":"R1-S01","result":"VisibleSymptoms","disease":"Tipburn","confidence":0.91,"imageUrl":"http://…/L-01.jpg","notes":""}</code></div>
+                </div>
+            </section>
+        </div>
+        <div class="save-row">
+            <span class="@(saveOk ? "" : "bad")">@saveMessage</span>
+            <button type="button" class="btn btn-outline" @onclick="Defaults">Restore defaults</button>
+            <button type="button" class="btn btn-outline" @onclick="Revert" disabled="@(!dirty)">Discard changes</button>
+            <button class="btn btn-primary" type="submit" disabled="@saving">@(saving ? "Saving…" : "Save settings")</button>
+        </div>
+    </EditForm>
+}
+
+@code {
+    private AppSettings? settings;
+    private EditContext? editContext;
+    private ConnectionTestResult? test;
+    private string saveMessage = "";
+    private bool saveOk = true, testing, saving, dirty;
+
+    protected override async Task OnInitializedAsync() => await LoadFrom(await SettingsService.GetAsync());
+
+    private Task LoadFrom(AppSettings s)
+    {
+        settings = s;
+        editContext = new EditContext(settings);
+        editContext.OnFieldChanged += (_, _) => { dirty = true; saveMessage = ""; };
+        editContext.OnValidationStateChanged += (_, _) =>
+        {
+            if (editContext.GetValidationMessages().Any()) { saveOk = false; saveMessage = "Please fix the highlighted fields."; }
+        };
+        return Task.CompletedTask;
+    }
+
+    private async Task Save()
+    {
+        if (settings == null) return;
+        saving = true;
+        try
+        {
+            var latest = await SettingsService.GetAsync();
+            settings.FarmLatitude = latest.FarmLatitude; settings.FarmLongitude = latest.FarmLongitude; settings.FarmName = latest.FarmName;
+            RouteSetup.From(latest).ApplyTo(settings);
+            await SettingsService.SaveAsync(settings);
+            await Rover.ApplySettingsAsync(settings);
+            dirty = false; saveOk = true;
+            saveMessage = $"Settings saved at {DateTime.Now:HH:mm:ss} and sent to the rover.";
+        }
+        catch (Exception ex)
+        {
+            saveOk = false;
+            saveMessage = "Could not save: " + ex.Message;
+        }
+        finally { saving = false; }
+    }
+
+    private async Task Test()
+    {
+        if (settings == null) return;
+        testing = true; test = null;
+        try { test = await Rover.TestConnectionAsync(settings.RoverHost, settings.Port); }
+        finally { testing = false; }
+    }
+
+    private async Task Defaults()
+    {
+        var keep = settings!;
+        var fresh = new AppSettings
+        {
+            // Defaults cover connection, speed and notifications; the farm pin and route are kept.
+            FarmLatitude = keep.FarmLatitude, FarmLongitude = keep.FarmLongitude, FarmName = keep.FarmName,
+            StationCount = keep.StationCount, StopsPerRow = keep.StopsPerRow, StationSpacingCm = keep.StationSpacingCm, ScanSides = keep.ScanSides,
+            ScanIntervalSeconds = keep.ScanIntervalSeconds, ObstacleCheckEnabled = keep.ObstacleCheckEnabled, ObstacleStopCm = keep.ObstacleStopCm, ObstacleWaitSeconds = keep.ObstacleWaitSeconds
+        };
+        await LoadFrom(fresh);
+        dirty = true; saveOk = true;
+        saveMessage = "Defaults loaded — press Save to apply them.";
+    }
+
+    private async Task Revert()
+    {
+        await LoadFrom(await SettingsService.GetAsync());
+        dirty = false; saveOk = true;
+        saveMessage = "Changes discarded.";
+    }
+}

@@ -1,0 +1,51 @@
+@inherits LayoutComponentBase
+@inject IJSRuntime JS
+
+<div class="app-shell @(dark ? "dark" : "") @(collapsed ? "nav-rail" : "") @(mobileOpen ? "nav-mobile-open" : "")">
+    <NavMenu Collapsed="collapsed" OnToggle="Toggle" OnNavigate="CloseMobile" />
+    <div class="hnav-scrim" @onclick="CloseMobile"></div>
+    <main class="main-area">
+        <TopBar Dark="dark" OnTheme="ToggleTheme" OnMenu="OpenMobile" />
+        <div class="page-wrap">@Body</div>
+        <footer class="garden-bed" aria-hidden="true">
+            @for (var i = 0; i < 14; i++)
+            {
+                <Lettuce Class="bed-lettuce" Pot="false" Style="@($"--d:{(i * .37).ToString("0.00", CultureInfo.InvariantCulture)}s")" />
+            }
+        </footer>
+    </main>
+</div>
+
+@code {
+    private bool collapsed;
+    private bool dark;
+    private bool mobileOpen;
+
+    private sealed record Prefs(bool Collapsed, bool Dark);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        try
+        {
+            var p = await JS.InvokeAsync<Prefs?>("hydro.prefs.get");
+            if (p != null && (p.Collapsed != collapsed || p.Dark != dark))
+            {
+                collapsed = p.Collapsed;
+                dark = p.Dark;
+                StateHasChanged();
+            }
+        }
+        catch (Exception) { /* storage or script unavailable: keep defaults */ }
+    }
+
+    private async Task Save()
+    {
+        try { await JS.InvokeVoidAsync("hydro.prefs.set", new Prefs(collapsed, dark)); } catch (Exception) { }
+    }
+
+    private async Task Toggle() { collapsed = !collapsed; await Save(); }
+    private async Task ToggleTheme() { dark = !dark; await Save(); }
+    private void OpenMobile() => mobileOpen = true;
+    private void CloseMobile() => mobileOpen = false;
+}

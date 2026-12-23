@@ -1,0 +1,193 @@
+@inject NavigationManager Nav
+@inject RoverStateService Live
+@inject IRoverService Rover
+@inject IDetectionService Detections
+@inject IAlertService Alerts
+@inject IJSRuntime JS
+@implements IDisposable
+
+<aside class="hnav @(Collapsed ? "is-rail" : "")" aria-label="Main navigation">
+    <div class="hnav-aurora" aria-hidden="true"><Lettuce Class="hnav-watermark" Pot="false" /></div>
+
+    <div class="hnav-head">
+        <a href="/" class="hnav-brand" title="HydroRover home">
+            <span class="hnav-logo"><Lettuce Pot="false" Width="34" Height="30" /></span>
+            <span class="hnav-brand-text"><b>HydroRover</b></span>
+        </a>
+        <button class="hnav-toggle" @onclick="OnToggle" title="@(Collapsed ? "Expand navigation" : "Collapse navigation")" aria-label="Toggle navigation width">
+            <Icon Name="chevrons-left" Size="16" />
+        </button>
+    </div>
+
+    <div class="hnav-caption"><span>Navigate</span></div>
+
+    <nav class="hnav-list">
+        @for (var gi = 0; gi < Groups.Length; gi++)
+        {
+            var g = Groups[gi];
+            var idx = gi;
+            if (g.Href != null)
+            {
+                <a href="@g.Href" class="hnav-item @(IsActive(g.Href) ? "active" : "")" style="--i:@idx">
+                    <span class="hnav-ico"><Icon Name="@g.Icon" /></span>
+                    <span class="hnav-label">@g.Title</span>
+                    <span class="hnav-tip">@g.Title</span>
+                </a>
+            }
+            else
+            {
+                var isOpen = open.Contains(g.Title);
+                var badge = g.Children.Sum(c => BadgeFor(c));
+                <div class="hnav-group @(isOpen ? "open" : "") @(GroupActive(g) ? "has-active" : "")" style="--i:@idx">
+                    <button type="button" class="hnav-item hnav-group-btn" @onclick="() => ToggleGroup(g.Title)" aria-expanded="@(isOpen ? "true" : "false")">
+                        <span class="hnav-ico"><Icon Name="@g.Icon" />@if (badge > 0) {<i class="hnav-ping"></i>}</span>
+                        <span class="hnav-label">@g.Title</span>
+                        @if (badge > 0) {<span class="hnav-count">@(badge > 99 ? "99+" : badge)</span>}
+                        <span class="hnav-chev"><Icon Name="chevron-down" Size="15" /></span>
+                    </button>
+                    <div class="hnav-drop">
+                        <div class="hnav-drop-inner">
+                            <div class="hnav-fly-title"><Icon Name="@g.Icon" Size="14" /> @g.Title</div>
+                            @for (var ci = 0; ci < g.Children.Length; ci++)
+                            {
+                                var c = g.Children[ci];
+                                var b = BadgeFor(c);
+                                <a href="@c.Href" class="hnav-sub @(IsActive(c.Href) ? "active" : "")" style="--d:@ci">
+                                    <span class="hnav-sub-ico"><Icon Name="@c.Icon" Size="15" /></span>
+                                    <span class="hnav-sub-text"><b>@c.Title</b><small>@c.Hint</small></span>
+                                    @if (b > 0) {<span class="hnav-count soft">@(b > 99 ? "99+" : b)</span>}
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </nav>
+
+    <div class="hnav-rover @Ui.StatusCss(Live.State)">
+        <a href="/control" class="hnav-rover-main" title="Open rover control">
+            <span class="hnav-ring" style="--p:@(Live.State.Connected && Live.State.HasBattery ? Live.State.BatteryPercent.ToString("0", CultureInfo.InvariantCulture) : "0")">
+                <b>@(Live.State.Connected && Live.State.HasBattery ? Live.State.BatteryPercent.ToString("0") : "—")</b>
+            </span>
+            <span class="hnav-rover-text">
+                <b>Rover <em><i></i>@Ui.StatusText(Live.State)</em></b>
+                <small>@(Live.State.HasActiveMission ? $"{Live.State.MissionProgress}% · {Live.State.CurrentStation}" : (Live.State.Connected ? $"Stop {Ui.StopName(Live.State)}" : Ui.LastSeen(Live.State)))</small>
+                <span class="hnav-wave"><span style="width:@(Live.State.HasActiveMission ? Live.State.MissionProgress : 0)%"></span></span>
+            </span>
+        </a>
+        @if (Live.State.EmergencyStopActive)
+        {
+            <button class="hnav-estop reset" @onclick="Rover.ResetEmergencyStopAsync" title="Reset emergency stop"><Icon Name="refresh" Size="14" /><span>Reset E-stop</span></button>
+        }
+        else
+        {
+            <button class="hnav-estop" @onclick="Rover.EmergencyStopAsync" title="Emergency stop"><Icon Name="octagon" Size="14" /><span>E-stop</span></button>
+        }
+    </div>
+</aside>
+
+@code {
+    [Parameter] public bool Collapsed { get; set; }
+    [Parameter] public EventCallback OnToggle { get; set; }
+    [Parameter] public EventCallback OnNavigate { get; set; }
+
+    private sealed record Link(string Title, string Href, string Icon, string Hint = "", string? BadgeKey = null);
+    private sealed record Group(string Title, string Icon, string? Href, Link[] Children);
+
+    private static readonly Group[] Groups =
+    [
+        new("Overview", "dashboard", "/", []),
+        new("Rover", "rover", null,
+        [
+            new("Mission control", "/control", "gamepad", "Start, pause, drive"),
+            new("Location & setup", "/monitoring", "pin", "Farm pin, stops, camera, blockers"),
+        ]),
+        new("Insights", "scan", null,
+        [
+            new("AI detections", "/detections", "scan", "Gallery & classifications"),
+            new("Needs review", "/detections?review=pending", "alert", "Flagged plants", "pending"),
+            new("History & reports", "/history", "history", "Missions, CSV, PDF"),
+            new("Datasets", "/datasets", "camera", "Raw lettuce photos"),
+        ]),
+        new("System", "sliders", null,
+        [
+            new("Alerts", "/alerts", "bell", "Notifications inbox", "alerts"),
+            new("Settings", "/settings", "sliders", "Rover & scan config"),
+        ]),
+    ];
+
+    private readonly HashSet<string> open = [];
+    private int pending, unread;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Nav.LocationChanged += OnLocationChanged;
+        Live.OnChange += OnLive;
+        Live.DataChanged += OnData;
+        OpenActiveGroup();
+        await LoadCounts();
+    }
+
+    private int BadgeFor(Link l) => l.BadgeKey switch { "pending" => pending, "alerts" => unread, _ => 0 };
+
+    private (string Path, string Query) Current()
+    {
+        var rel = Nav.ToBaseRelativePath(Nav.Uri);
+        var hash = rel.IndexOf('#');
+        if (hash >= 0) rel = rel[..hash];
+        var q = rel.IndexOf('?');
+        return q >= 0 ? ("/" + rel[..q], rel[(q + 1)..]) : ("/" + rel, "");
+    }
+
+    private bool IsActive(string href)
+    {
+        var (path, query) = Current();
+        var q = href.IndexOf('?');
+        var hp = q >= 0 ? href[..q] : href;
+        var hq = q >= 0 ? href[(q + 1)..] : "";
+        if (!string.Equals(path.TrimEnd('/'), hp.TrimEnd('/'), StringComparison.OrdinalIgnoreCase)) return false;
+        // "/detections" is active unless a more specific child (with a query) matches.
+        return hq.Length > 0 ? query.Contains(hq, StringComparison.OrdinalIgnoreCase) : !query.Contains("review=pending", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private bool GroupActive(Group g) => g.Children.Any(c => IsActive(c.Href));
+
+    private void OpenActiveGroup()
+    {
+        foreach (var g in Groups.Where(GroupActive)) open.Add(g.Title);
+    }
+
+    private void ToggleGroup(string title)
+    {
+        if (!open.Remove(title)) open.Add(title);
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        _ = InvokeAsync(async () =>
+        {
+            OpenActiveGroup();
+            StateHasChanged();
+            await OnNavigate.InvokeAsync();
+            try { await JS.InvokeVoidAsync("hydro.blur"); } catch { /* stale script or circuit closing */ }
+        });
+    }
+
+    private async Task LoadCounts()
+    {
+        pending = await Detections.GetPendingReviewCountAsync();
+        unread = await Alerts.GetUnreadCountAsync();
+    }
+
+    private void OnLive() => _ = InvokeAsync(StateHasChanged);
+
+    private void OnData() => _ = InvokeAsync(async () => { await LoadCounts(); StateHasChanged(); });
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= OnLocationChanged;
+        Live.OnChange -= OnLive;
+        Live.DataChanged -= OnData;
+    }
+}

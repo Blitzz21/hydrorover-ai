@@ -1,0 +1,2 @@
+<div class="confidence-wrap"><div class="confidence-track"><div class="confidence-fill" style="width:@(Math.Clamp(Value,0,1)*100)%"></div></div><b>@Value.ToString("P0")</b></div>
+@code{[Parameter]public double Value{get;set;}}

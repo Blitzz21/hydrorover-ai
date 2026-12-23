@@ -1,0 +1,265 @@
+@page "/control"
+@inject IRoverService Rover
+@inject RoverStateService Live
+@inject ISettingsService SettingsService
+@inject IDetectionService Detections
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<PageTitle>Rover Control · HydroRover AI</PageTitle>
+
+<div class="page-heading">
+    <div><div class="eyebrow">OPERATIONS / CONTROL</div><h1>Rover Control</h1><p>Manage autonomous missions and manual movement.</p></div>
+    <StatusBadge Status="S.Status" Text="@Ui.StatusText(S)" CssOverride="@Ui.StatusCss(S)" />
+</div>
+
+@if (!S.Connected)
+{
+    <div class="offline-banner"><b>Rover offline</b><span>No telemetry from the rover (@Ui.LastSeen(S)). Missions and driving unlock when it connects. The rover sends its status to <code>POST /api/rover/telemetry</code>; see <code>docs/ROVER-PROTOCOL.md</code>.</span></div>
+}
+@if (S.EmergencyStopActive)
+{
+    <div class="estop-banner"><b>⛔ E-STOP ACTIVE</b><span>Motors are disabled. Reset the emergency stop to resume operations.</span><button class="btn btn-light" @onclick="Reset">Reset E-Stop</button></div>
+}
+
+<div class="control-layout">
+    <section class="panel">
+        <div class="section-head"><div><h3>Mission controls</h3><p>Autonomous navigation and scanning</p></div><span class="live-label @(S.Connected ? "" : "off")"><i></i> @(S.Connected ? "CONNECTED" : "OFFLINE")</span></div>
+
+        <div class="mission-box @(S.HasActiveMission ? "" : "empty")">
+            @if (S.HasActiveMission)
+            {
+                <div class="flex-between"><b>@S.MissionName</b><span class="muted">@S.StationsCompleted / @S.StationsTotal stops</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width:@S.MissionProgress%"></div></div>
+                @if (!string.IsNullOrEmpty(S.ScanPhase))
+                {
+                    <div class="phase-line @(S.ObstacleDetected ? "blocked" : "")"><i></i><b>@S.ScanPhase</b>@if (S.PhaseSecondsLeft > 0) {<span>@S.PhaseSecondsLeft s</span>}<small>@S.CurrentStation · checking @(S.ScanSides == "Both" ? "left + right" : S.ScanSides.ToLowerInvariant())</small></div>
+                }
+                <div class="mission-foot"><span>@S.MissionProgress% · ◷ @S.MissionElapsed.ToString(@"mm\:ss")</span><span>@S.HealthyCount healthy · <b class="warn-text">@S.SymptomCount flagged</b> · ETA @S.EtaMinutes min</span></div>
+            }
+            else
+            {
+                <span>No mission running. Start a scan to sweep all @S.StationsTotal stops. <a class="text-link" href="/monitoring">Change the route →</a></span>
+            }
+        </div>
+
+        <div class="control-buttons">
+            <button class="btn btn-primary" disabled="@(S.HasActiveMission || S.EmergencyStopActive || busy || !S.Connected)" @onclick="Start"><Icon Name="play" Size="14" /> Start scan</button>
+            <button class="btn btn-outline" disabled="@(!S.HasActiveMission || S.MissionPaused)" @onclick="Pause"><Icon Name="pause" Size="14" /> Pause</button>
+            <button class="btn btn-outline" disabled="@(!S.MissionPaused || S.EmergencyStopActive || !S.Connected)" @onclick="Resume"><Icon Name="play" Size="14" /> Resume</button>
+            <button class="btn btn-outline danger-outline" disabled="@(!S.HasActiveMission && S.Status != RoverStatus.Moving)" @onclick="Stop"><Icon Name="stop" Size="14" /> Stop</button>
+        </div>
+
+        <div class="divider"></div>
+        <div class="section-head">
+            <div><h3>Manual drive</h3><p>@(S.ManualMode ? "Use the pad or your keyboard to drive." : "Turn on manual mode to unlock driving. An active scan will pause.")</p></div>
+            <label class="switch" title="Manual mode"><input type="checkbox" checked="@S.ManualMode" disabled="@(S.EmergencyStopActive || !S.Connected)" @onchange="ManualToggle" /><span></span></label>
+        </div>
+        <div class="dpad @(S.ManualMode && !S.EmergencyStopActive ? "armed" : "")">
+            <button @onclick='() => Move("Forward")' disabled="@(!CanDrive)" class="@Pressed("Forward")" title="Forward (↑ / W)"><Icon Name="arrow-up" /></button>
+            <button @onclick='() => Move("Left")' disabled="@(!CanDrive)" class="@Pressed("Left")" title="Left (← / A)"><Icon Name="arrow-left" /></button>
+            <button class="dpad-center" @onclick='() => Move("Stop")' disabled="@(!CanDrive)" title="Halt (Space)"><Icon Name="stop" Size="14" /></button>
+            <button @onclick='() => Move("Right")' disabled="@(!CanDrive)" class="@Pressed("Right")" title="Right (→ / D)"><Icon Name="arrow-right" /></button>
+            <button @onclick='() => Move("Backward")' disabled="@(!CanDrive)" class="@Pressed("Backward")" title="Backward (↓ / S)"><Icon Name="arrow-down" /></button>
+        </div>
+        <p class="hint"><Icon Name="keyboard" Size="13" /> @(string.IsNullOrEmpty(keyboardNote) ? "Arrow keys or W A S D to drive · Space to halt · Esc for emergency stop" : keyboardNote)</p>
+        <button class="btn btn-emergency" @onclick="EStop" disabled="@S.EmergencyStopActive">⛔ &nbsp; EMERGENCY STOP</button>
+    </section>
+
+    <section class="panel">
+        <div class="section-head"><div><h3>Phone camera</h3><p>Overhead view · phone mounted above the lettuce, lens facing down</p></div><span class="live-label @(HasStream ? "" : "off")"><i></i> @(HasStream ? "LIVE" : "NOT CONNECTED")</span></div>
+        <div class="camera-feed overhead">
+            @if (HasStream)
+            {
+                <img src="@cameraUrl" alt="Overhead phone camera stream" />
+                <div class="cam-reticle"></div>
+            }
+            else if (lastScan != null && !string.IsNullOrWhiteSpace(lastScan.ImageUrl))
+            {
+                <img src="@lastScan.ImageUrl" alt="Latest capture of @lastScan.PlantId" />
+                <div class="cam-hud">
+                    <span>Last capture · @lastScan.PlantId · @lastScan.Station</span>
+                    <span class="result-pill @(lastScan.Result == DetectionResult.Healthy ? "healthy" : "sick")">@Ui.Result(lastScan.Result) · @lastScan.Confidence.ToString("P0")</span>
+                </div>
+            }
+            else
+            {
+                <div class="phone-setup">
+                    <svg viewBox="0 0 240 150" aria-hidden="true">
+                        <!-- mount arm -->
+                        <path d="M28 140 V22 H96" fill="none" stroke="#4b6b58" stroke-width="5" stroke-linecap="round"/>
+                        <!-- phone, lens down -->
+                        <rect x="92" y="12" width="64" height="20" rx="5" fill="#0f1d15" stroke="#86efac" stroke-width="2"/>
+                        <circle cx="124" cy="32" r="4" fill="#86efac"/>
+                        <!-- field of view -->
+                        <path d="M124 36 L84 112 H164 Z" fill="rgba(134,239,172,.12)" stroke="rgba(134,239,172,.5)" stroke-dasharray="4 4"/>
+                        <!-- lettuce seen from the side -->
+                        <ellipse cx="124" cy="112" rx="34" ry="12" fill="#22c55e"/>
+                        <ellipse cx="108" cy="108" rx="14" ry="9" fill="#4ade80"/>
+                        <ellipse cx="140" cy="108" rx="14" ry="9" fill="#4ade80"/>
+                        <ellipse cx="124" cy="104" rx="12" ry="8" fill="#86efac"/>
+                        <!-- tray -->
+                        <rect x="70" y="122" width="108" height="10" rx="3" fill="#2b4032"/>
+                    </svg>
+                    <b>Phone camera not connected</b>
+                    <small>Mount the phone above the lettuce with the lens facing down, run an IP-camera app on it, then paste its stream URL in <a href="/settings">Settings</a>.</small>
+                </div>
+            }
+            <span class="camera-overlay">PHONE CAM · TOP VIEW · @DateTime.Now.ToString("HH:mm:ss")</span>
+        </div>
+        <div class="camera-foot">
+            <span>● Stream status</span>
+            <b>@(HasStream ? "Streaming from " + cameraUrl : "No stream URL set")</b>
+        </div>
+
+        <div class="divider"></div>
+        <h3>Navigation sensors</h3>
+        @if (S.Connected && S.HasLineSensors)
+        {
+            <div class="line-sensors">
+                @for (var i = 0; i < 5; i++)
+                {
+                    <span class="@((S.LineSensorMask & (1 << (4 - i))) != 0 ? "sensor-on" : "")"></span>
+                }
+            </div>
+            <div class="progress-head"><b>Line tracking</b><span>@Ui.LineLabel(S.LineSensorMask) · @BitCount(S.LineSensorMask)/5 sensors on line</span></div>
+            <div class="progress-track"><div class="progress-fill" style="width:@Ui.LineConfidence(S.LineSensorMask)%"></div></div>
+        }
+        else
+        {
+            <p class="muted no-data">No line-sensor data yet.</p>
+        }
+        @if (S.ObstacleDetected)
+        {
+            <div class="obstacle-banner">⚠ Blocker @Ui.Obstacle(S) ahead · rover stopped@(S.BlockedSecondsLeft > 0 ? $" · pausing the mission in {S.BlockedSecondsLeft}s if it doesn't clear" : "")</div>
+        }
+        <div class="mini-kpis">
+            <div><small>STOP</small><b>@Ui.StopName(S)</b></div>
+            <div><small>SPEED</small><b>@Ui.Speed(S)</b></div>
+            <div><small>HEADING</small><b>@Ui.Heading(S)</b></div>
+            <div><small>OBSTACLE</small><b>@Ui.Obstacle(S)</b></div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="section-head"><div><h3>Activity log</h3><p>Latest rover events</p></div><a class="text-link" href="/monitoring">Telemetry →</a></div>
+        <div class="event-list">
+            @foreach (var e in Rover.RecentEvents(6))
+            {
+                <div class="event-row @e.Severity.ToString().ToLower()"><i></i><b>@e.Title</b><span>@e.Message</span><small>@Ui.Local(e.At).ToString("HH:mm:ss")</small></div>
+            }
+        </div>
+    </section>
+</div>
+
+@if (!string.IsNullOrEmpty(toast))
+{
+    <div class="toast" @key="toastKey">✓ @toast</div>
+}
+
+@code {
+    private RoverState S => Live.State;
+    private bool CanDrive => S.Connected && S.ManualMode && !S.EmergencyStopActive;
+    private string toast = "";
+    private int toastKey;
+    private string cameraUrl = "";
+    private bool HasStream => !string.IsNullOrWhiteSpace(cameraUrl);
+    private string pressed = "";
+    private bool busy;
+    private Detection? lastScan;
+    private int lastScanned = -1;
+    private DotNetObjectReference<Control>? selfRef;
+    private string keyboardNote = "";
+
+    private static int BitCount(int m) => System.Numerics.BitOperations.PopCount((uint)m);
+    private string Pressed(string d) => pressed == d ? "pressed" : "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        Live.OnChange += Changed;
+        Live.DataChanged += OnData;
+        cameraUrl = (await SettingsService.GetAsync()).CameraStreamUrl;
+        lastScan = (await Detections.GetRecentAsync(1)).FirstOrDefault();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        selfRef = DotNetObjectReference.Create(this);
+        // Keyboard driving is a convenience: never let a stale or blocked script take the page down.
+        try { await JS.InvokeVoidAsync("hydro.keys.attach", selfRef); }
+        catch (JSException ex) { keyboardNote = "Keyboard shortcuts unavailable — refresh the page to enable them."; Console.Error.WriteLine(ex.Message); StateHasChanged(); }
+    }
+
+    [JSInvokable]
+    public async Task OnKey(string command)
+    {
+        if (command == "EStop") { await EStop(); }
+        else if (CanDrive) { await Move(command); }
+        StateHasChanged();
+    }
+
+    private void Changed() => _ = InvokeAsync(StateHasChanged);
+
+    private void OnData() => _ = InvokeAsync(async () =>
+    {
+        cameraUrl = (await SettingsService.GetAsync()).CameraStreamUrl;
+        if (S.ScannedCount != lastScanned)
+        {
+            lastScanned = S.ScannedCount;
+            lastScan = (await Detections.GetRecentAsync(1)).FirstOrDefault() ?? lastScan;
+        }
+        StateHasChanged();
+    });
+
+    private void Toast(string message)
+    {
+        toast = message;
+        var key = ++toastKey;
+        _ = InvokeAsync(async () =>
+        {
+            await Task.Delay(2600);
+            if (key == toastKey) { toast = ""; StateHasChanged(); }
+        });
+    }
+
+    private async Task Start()
+    {
+        busy = true;
+        try { await Rover.StartAsync(); Toast("Autonomous scan started"); }
+        finally { busy = false; }
+    }
+    private async Task Pause() { await Rover.PauseAsync(); Toast("Mission paused"); }
+    private async Task Resume() { await Rover.ResumeAsync(); Toast("Mission resumed"); }
+    private async Task Stop() { await Rover.StopAsync(); Toast("Rover stopped"); }
+    private async Task EStop()
+    {
+        if (S.EmergencyStopActive) return;
+        await Rover.EmergencyStopAsync();
+        Toast("Emergency stop engaged");
+    }
+    private async Task Reset() { await Rover.ResetEmergencyStopAsync(); Toast("Emergency stop reset"); }
+
+    private async Task ManualToggle(ChangeEventArgs e)
+    {
+        var on = e.Value is bool b && b;
+        await Rover.SetManualModeAsync(on);
+        Toast(on ? "Manual mode on — drive with the pad or arrow keys" : "Manual mode off");
+    }
+
+    private async Task Move(string d)
+    {
+        await Rover.ManualMoveAsync(d);
+        pressed = d;
+        _ = InvokeAsync(async () => { await Task.Delay(180); if (pressed == d) { pressed = ""; StateHasChanged(); } });
+        if (d == "Stop") Toast("Rover halted");
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        Live.OnChange -= Changed;
+        Live.DataChanged -= OnData;
+        try { await JS.InvokeVoidAsync("hydro.keys.detach"); } catch { /* circuit gone */ }
+        selfRef?.Dispose();
+    }
+
+}

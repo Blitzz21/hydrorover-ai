@@ -1,0 +1,38 @@
+@page "/welcome"
+@layout WelcomeLayout
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@using Microsoft.AspNetCore.Http
+
+<PageTitle>HydroRover</PageTitle>
+
+@* First page people see before logging in: what the system is, then "Next" to the login page. *@
+<main class="welcome-shell">
+    <div class="auth-art-glow"></div>
+    <div class="welcome-center">
+        <div class="welcome-brand">
+            <span class="hnav-logo"><Lettuce Pot="false" Width="40" Height="36" /></span>
+            <b>HydroRover</b>
+        </div>
+        <h1 class="cover-title" aria-label="An autonomous GPS-based monitoring system for disease detection in hydroponic lettuce">
+            <span class="ct-line" aria-hidden="true" style="--i:0">An <em class="ct-auto">autonomous</em></span>
+            <span class="ct-line" aria-hidden="true" style="--i:1">
+                <span class="ct-gps"><span class="ct-pin"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.6" /></svg></span>GPS-based</span>
+                monitoring system
+            </span>
+            <span class="ct-line" aria-hidden="true" style="--i:2">for <span class="ct-scan">disease detection</span></span>
+            <span class="ct-line" aria-hidden="true" style="--i:3">in hydroponic <span class="ct-leaf">lettuce<svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z" /><path d="M5 19c3-4 6-7 10-9" class="vein" /></svg></span></span>
+        </h1>
+        <a class="welcome-next" id="welcome-next" href="@NextLink">Next <Icon Name="arrow-right" Size="18" /></a>
+    </div>
+    <HydroScene Class="welcome-scene" />
+</main>
+
+@code {
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+
+    // Already logged in: "Next" goes straight to the dashboard.
+    private string NextLink => HttpContext?.User.Identity?.IsAuthenticated == true ? "/"
+        : string.IsNullOrEmpty(ReturnUrl) || ReturnUrl == "/" ? "/login" : $"/login?returnUrl={Uri.EscapeDataString(ReturnUrl)}";
+}

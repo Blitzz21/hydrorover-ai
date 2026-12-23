@@ -1,0 +1,80 @@
+@page "/register"
+@layout AuthLayout
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@using Microsoft.AspNetCore.Http
+@inject IAuthService Auth
+@inject NavigationManager Nav
+
+<PageTitle>Create account · HydroRover AI</PageTitle>
+
+<div class="auth-head">
+    <span class="auth-icon"><Icon Name="sprout" Size="26" /></span>
+    <h1>Create your account</h1>
+    <p>Set up access to your farm's dashboard.</p>
+</div>
+
+@if (!string.IsNullOrEmpty(error)) {<div class="auth-note bad">@error</div>}
+
+<EditForm Model="Input" method="post" OnValidSubmit="RegisterUser" FormName="register" class="auth-form">
+    <DataAnnotationsValidator />
+    <label class="auth-label" for="name">Your name</label>
+    <div class="auth-input"><Icon Name="user" Size="16" /><InputText id="name" @bind-Value="Input!.DisplayName" autocomplete="name" placeholder="Your name" /></div>
+    <ValidationMessage For="() => Input!.DisplayName" />
+
+    <label class="auth-label" for="email">Email</label>
+    <div class="auth-input"><Icon Name="mail" Size="16" /><InputText id="email" @bind-Value="Input!.Email" autocomplete="email" placeholder="you@example.com" /></div>
+    <ValidationMessage For="() => Input!.Email" />
+
+    <label class="auth-label" for="password">Password</label>
+    <div class="auth-input"><Icon Name="lock" Size="16" /><InputText id="password" type="password" @bind-Value="Input!.Password" autocomplete="new-password" placeholder="At least 8 characters" /></div>
+    <ValidationMessage For="() => Input!.Password" />
+
+    <label class="auth-label" for="confirm">Confirm password</label>
+    <div class="auth-input"><Icon Name="lock" Size="16" /><InputText id="confirm" type="password" @bind-Value="Input!.ConfirmPassword" autocomplete="new-password" placeholder="Type it again" /></div>
+    <ValidationMessage For="() => Input!.ConfirmPassword" />
+
+    <input type="hidden" name="ReturnUrl" value="@ReturnUrl" />
+    <button type="submit" class="btn btn-primary auth-submit">Create account <Icon Name="arrow-right" Size="15" /></button>
+</EditForm>
+
+<p class="auth-switch">Already have an account? <a href="@LoginLink">Log in</a></p>
+
+@code {
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+    [SupplyParameterFromForm] private RegisterModel? Input { get; set; }
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+
+    private string? error;
+    private string LoginLink => string.IsNullOrEmpty(ReturnUrl) ? "/login" : $"/login?returnUrl={Uri.EscapeDataString(ReturnUrl)}";
+
+    private sealed class RegisterModel
+    {
+        [Required(ErrorMessage = "Enter your name."), StringLength(60, ErrorMessage = "Keep your name under 60 characters.")]
+        public string DisplayName { get; set; } = "";
+        [Required(ErrorMessage = "Enter your email."), EmailAddress(ErrorMessage = "Enter a valid email address."), StringLength(120)]
+        public string Email { get; set; } = "";
+        [Required(ErrorMessage = "Choose a password."), StringLength(128, MinimumLength = 8, ErrorMessage = "Use at least 8 characters.")]
+        public string Password { get; set; } = "";
+        [Required(ErrorMessage = "Confirm your password."), Compare(nameof(Password), ErrorMessage = "The passwords don't match.")]
+        public string ConfirmPassword { get; set; } = "";
+    }
+
+    protected override void OnInitialized() => Input ??= new();
+
+    private async Task RegisterUser()
+    {
+        var (user, err) = await Auth.RegisterAsync(Input!.DisplayName, Input!.Email, Input!.Password);
+        if (user == null)
+        {
+            error = err;
+            return;
+        }
+        // Log the new user straight in.
+        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, Auth.CreatePrincipal(user));
+        Nav.NavigateTo(Login.SafeReturn(ReturnUrl), forceLoad: true);
+    }
+}

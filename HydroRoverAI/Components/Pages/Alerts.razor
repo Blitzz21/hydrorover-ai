@@ -1,0 +1,83 @@
+@page "/alerts"
+@inject IAlertService Service
+@inject RoverStateService Live
+@implements IDisposable
+
+<PageTitle>Alerts · HydroRover AI</PageTitle>
+
+<div class="page-heading">
+    <div><div class="eyebrow">SYSTEM / NOTIFICATIONS</div><h1>Alerts inbox</h1><p>Everything the rover and the AI model have flagged. New alerts appear here automatically.</p></div>
+    <div class="button-row">
+        <button class="btn btn-outline" @onclick="MarkAll" disabled="@(unread == 0)"><Icon Name="check-all" Size="14" /> Mark all read</button>
+        <button class="btn btn-outline danger-outline" @onclick="ClearRead" disabled="@(!items.Any(a => a.IsRead))"><Icon Name="trash" Size="14" /> Clear read</button>
+    </div>
+</div>
+
+<div class="chip-row">
+    <button class="chip @(severity == null ? "on" : "")" @onclick="() => Filter(null)">All</button>
+    <button class="chip @(severity == AlertSeverity.Critical ? "on" : "")" @onclick="() => Filter(AlertSeverity.Critical)">Critical</button>
+    <button class="chip @(severity == AlertSeverity.Warning ? "on" : "")" @onclick="() => Filter(AlertSeverity.Warning)">Warning</button>
+    <button class="chip @(severity == AlertSeverity.Info ? "on" : "")" @onclick="() => Filter(AlertSeverity.Info)">Info</button>
+    <label class="check-line inline"><input type="checkbox" checked="@unreadOnly" @onchange="ToggleUnread" /> Unread only</label>
+    <span class="muted push-right">@unread unread · @items.Count shown</span>
+</div>
+
+@if (!string.IsNullOrEmpty(message)) {<div class="info-banner">@message</div>}
+
+<section class="panel">
+    @if (items.Count == 0)
+    {
+        <div class="empty-state flat"><span><Icon Name="inbox" Size="34" /></span><h3>No alerts here</h3><p>@(unreadOnly || severity != null ? "Try a different filter." : "You're all caught up.")</p></div>
+    }
+    else
+    {
+        <div class="alert-list">
+            @foreach (var a in items)
+            {
+                <div class="alert-row inbox @(a.IsRead ? "read" : "")" @key="a.Id">
+                    <span class="alert-symbol @a.Severity.ToString().ToLower()">@(a.Severity == AlertSeverity.Critical ? "!" : a.Severity == AlertSeverity.Warning ? "△" : "i")</span>
+                    <div class="grow">
+                        <b>@a.Title @if (!a.IsRead) {<i class="notif-dot inline"></i>}</b>
+                        <p>@a.Message</p>
+                        <small>@a.Severity · @Ui.Local(a.CreatedAt).ToString("MMM d, yyyy · h:mm tt") · @Ui.Ago(a.CreatedAt)</small>
+                    </div>
+                    <div class="row-actions">
+                        @if (!a.IsRead) {<button class="icon-btn small" title="Mark read" @onclick="() => Read(a)"><Icon Name="check" Size="16" /></button>}
+                        <button class="icon-btn small danger" title="Delete" @onclick="() => Delete(a)"><Icon Name="trash" Size="16" /></button>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+@code {
+    private List<Alert> items = [];
+    private AlertSeverity? severity;
+    private bool unreadOnly;
+    private int unread;
+    private string message = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        Live.DataChanged += OnData;
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        items = await Service.SearchAsync(severity, unreadOnly);
+        unread = await Service.GetUnreadCountAsync();
+    }
+
+    private async Task Filter(AlertSeverity? s) { severity = s; await Load(); }
+    private async Task ToggleUnread(ChangeEventArgs e) { unreadOnly = e.Value is bool b && b; await Load(); }
+    private async Task Read(Alert a) { await Service.MarkReadAsync(a.Id); await Load(); }
+    private async Task Delete(Alert a) { await Service.DeleteAsync(a.Id); message = $"Deleted “{a.Title}”."; await Load(); }
+    private async Task MarkAll() { await Service.MarkAllReadAsync(); message = "All alerts marked as read."; await Load(); }
+    private async Task ClearRead() { var n = await Service.ClearReadAsync(); message = $"Removed {n} read alert{(n == 1 ? "" : "s")}."; await Load(); }
+
+    private void OnData() => _ = InvokeAsync(async () => { await Load(); StateHasChanged(); });
+
+    public void Dispose() => Live.DataChanged -= OnData;
+}

@@ -1,0 +1,225 @@
+@page "/history"
+@inject IMissionService Missions
+@inject IDetectionService Detections
+@inject RoverStateService Live
+@implements IDisposable
+
+<PageTitle>History · HydroRover AI</PageTitle>
+
+<div class="page-heading">
+    <div><div class="eyebrow">INSIGHTS / RECORDS</div><h1>Monitoring History</h1><p>Every mission and detection, with exports for reporting.</p></div>
+    <div class="button-row">
+        <a class="btn btn-outline" href="/api/reports/missions.csv" download><Icon Name="download" Size="14" /> Missions CSV</a>
+        <a class="btn btn-outline" href="/api/reports/detections.csv" download><Icon Name="download" Size="14" /> Detections CSV</a>
+        <a class="btn btn-primary" href="/api/reports/summary.pdf" target="_blank"><Icon Name="file" Size="14" /> PDF report</a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <StatCard Title="Missions" Value="@all.Count.ToString()" Icon="◷" Foot="@($"{all.Count(m => m.Status == MissionStatus.Completed)} completed")" />
+    <StatCard Title="Plants scanned" Value="@all.Sum(m => m.PlantsScanned).ToString("N0")" Icon="◉" Foot="Across all missions" />
+    <StatCard Title="Average health" Value="@($"{AvgHealth:0}%")" Icon="✿" Foot="Healthy share per mission" />
+    <StatCard Title="Last mission" Value="@(all.FirstOrDefault() is { } lm ? Ui.Ago(lm.StartedAt) : "—")" Icon="↗" Foot="@(all.FirstOrDefault()?.Status.ToString() ?? "No missions yet")" />
+</div>
+
+<section class="panel">
+    <div class="section-head"><div><h3>Mission timeline</h3><p>Healthy vs. flagged plants for the last @chart.Count missions · hover a bar for details</p></div><div class="trend-legend"><span><i class="green-dot"></i>Healthy</span><span><i class="amber-dot"></i>Flagged</span></div></div>
+    @if (chart.Count == 0)
+    {
+        <p class="muted">No missions recorded yet.</p>
+    }
+    else
+    {
+        var max = Math.Max(1, chart.Max(m => m.PlantsScanned));
+        <div class="mission-chart">
+            @foreach (var m in chart)
+            {
+                var hh = m.HealthyCount * 100.0 / max;
+                var sh = m.DiseasedCount * 100.0 / max;
+                <div class="mc-col" title="@m.Name — @Ui.Local(m.StartedAt).ToString("MMM d, HH:mm"): @m.PlantsScanned scanned, @m.DiseasedCount flagged (@m.Status)">
+                    <em>@m.PlantsScanned</em>
+                    <div class="mc-bar">
+                        <i class="mc-sick" style="height:@P(sh)%"></i>
+                        <i class="mc-ok" style="height:@P(hh)%"></i>
+                    </div>
+                    <small>@Ui.Local(m.StartedAt).ToString("MMM d")</small>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+<section class="panel mt-20">
+    <div class="section-head">
+        <div><h3>Mission log</h3><p>Expand a mission to see its details and the plants captured during it</p></div>
+        <select class="form-control slim" @bind="statusFilter" @bind:after="ReloadMissions">
+            <option value="">All statuses</option>
+            @foreach (var s in Enum.GetValues<MissionStatus>()) {<option value="@s">@s</option>}
+        </select>
+    </div>
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th></th><th>MISSION</th><th>STARTED</th><th>DURATION</th><th>SCANNED</th><th>HEALTHY</th><th>FLAGGED</th><th>HEALTH</th><th>STATUS</th></tr></thead>
+            <tbody>
+                @if (missions.Count == 0) {<tr><td colspan="9" class="muted">No missions match this filter.</td></tr>}
+                @foreach (var m in missions)
+                {
+                    var isOpen = expanded == m.Id;
+                    <tr class="clickable-row @(isOpen ? "open" : "")" @onclick="() => Expand(m)">
+                        <td><button class="table-expand" aria-label="Expand">@(isOpen ? "−" : "+")</button></td>
+                        <td><b>@m.Name</b><small>#HR-@m.Id.ToString("000")</small></td>
+                        <td>@Ui.Local(m.StartedAt).ToString("MMM d, yyyy · HH:mm")</td>
+                        <td>@Duration(m)</td>
+                        <td>@m.PlantsScanned</td>
+                        <td class="good-text">@m.HealthyCount</td>
+                        <td class="warn-text">@m.DiseasedCount</td>
+                        <td>@(m.PlantsScanned == 0 ? "—" : $"{m.HealthyCount * 100.0 / m.PlantsScanned:0}%")</td>
+                        <td><span class="mission-status @m.Status.ToString().ToLower()">@m.Status</span></td>
+                    </tr>
+                    @if (isOpen)
+                    {
+                        <tr class="expanded-row">
+                            <td colspan="9">
+                                <div class="expand-body">
+                                    <div class="expand-meta">
+                                        <div><small>NOTES</small><b>@(string.IsNullOrWhiteSpace(m.Notes) ? "—" : m.Notes)</b></div>
+                                        <div><small>FINISHED</small><b>@(m.CompletedAt is DateTime c ? Ui.Local(c).ToString("MMM d, HH:mm") : "In progress")</b></div>
+                                    </div>
+                                    @if (missionScans.Count == 0)
+                                    {
+                                        <p class="muted">No detection images were stored in this mission's time window.</p>
+                                    }
+                                    else
+                                    {
+                                        <div class="history-gallery">
+                                            @foreach (var d in missionScans)
+                                            {
+                                                <a href="/detections?id=@d.Id"><img src="@d.ImageUrl" alt="@d.PlantId" /><span>@d.PlantId · @Ui.Result(d.Result)</span></a>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+    <Pager Page="missionPage" PageSize="MissionPageSize" Total="missionTotal" OnPage="MissionPage" />
+</section>
+
+<section class="panel mt-20">
+    <div class="section-head">
+        <div><h3>Detection history</h3><p>Click a row to open it in the detection viewer</p></div>
+        <div class="button-row">
+            <div class="search-field slim"><Icon Name="search" Size="14" /><input placeholder="Plant or station…" @bind="detQuery" @bind:event="oninput" @bind:after="DebounceDetections" /></div>
+            <select class="form-control slim" @bind="detResult" @bind:after="ReloadDetections"><option value="">All results</option><option value="Healthy">Healthy</option><option value="VisibleSymptoms">Symptoms</option></select>
+        </div>
+    </div>
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th>PLANT</th><th>STATION</th><th>RESULT</th><th>CLASSIFICATION</th><th>CONFIDENCE</th><th>CAPTURED</th><th>REVIEWED</th></tr></thead>
+            <tbody>
+                @if (detections.Count == 0) {<tr><td colspan="7" class="muted">No detections match.</td></tr>}
+                @foreach (var d in detections)
+                {
+                    <tr class="clickable-row" @onclick='() => Nav.NavigateTo($"/detections?id={d.Id}")'>
+                        <td><b>@d.PlantId</b></td>
+                        <td>@d.Station</td>
+                        <td><span class="result-pill @(d.Result == DetectionResult.Healthy ? "healthy" : "sick")">@Ui.Result(d.Result)</span></td>
+                        <td>@Ui.Condition(d)</td>
+                        <td>@d.Confidence.ToString("P0")</td>
+                        <td>@Ui.Local(d.CapturedAt).ToString("MMM d, HH:mm")</td>
+                        <td>@(d.Reviewed ? "✓" : "—")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <Pager Page="detPage" PageSize="DetPageSize" Total="detTotal" OnPage="DetectionPage" />
+</section>
+
+@code {
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+
+    private const int MissionPageSize = 8;
+    private const int DetPageSize = 10;
+
+    private List<Mission> all = [], chart = [], missions = [];
+    private List<Detection> detections = [], missionScans = [];
+    private int missionTotal, missionPage = 1, detTotal, detPage = 1;
+    private int? expanded;
+    private string statusFilter = "", detQuery = "", detResult = "";
+    private CancellationTokenSource? debounce;
+
+    private double AvgHealth => all.Where(m => m.PlantsScanned > 0).Select(m => m.HealthyCount * 100.0 / m.PlantsScanned).DefaultIfEmpty(0).Average();
+    private static string P(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
+
+    private static string Duration(Mission m)
+    {
+        var end = m.CompletedAt ?? (m.Status is MissionStatus.Running or MissionStatus.Paused ? DateTime.UtcNow : m.StartedAt);
+        var span = end - m.StartedAt;
+        return span.TotalMinutes < 1 ? $"{Math.Max(0, (int)span.TotalSeconds)}s" : span.TotalHours < 1 ? $"{(int)span.TotalMinutes} min" : $"{(int)span.TotalHours}h {span.Minutes}m";
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Live.DataChanged += OnData;
+        await LoadSummary();
+        await LoadMissions();
+        await LoadDetections();
+    }
+
+    private async Task LoadSummary()
+    {
+        all = await Missions.GetAllAsync();
+        chart = all.Take(12).Reverse().ToList();
+    }
+
+    private async Task LoadMissions()
+    {
+        var status = Enum.TryParse<MissionStatus>(statusFilter, out var s) ? s : (MissionStatus?)null;
+        (missions, missionTotal) = await Missions.SearchAsync(status, missionPage, MissionPageSize);
+    }
+
+    private async Task LoadDetections()
+    {
+        var r = Enum.TryParse<DetectionResult>(detResult, out var v) ? v : (DetectionResult?)null;
+        (detections, detTotal) = await Detections.SearchAsync(detQuery, r, 0, null, null, detPage, DetPageSize);
+    }
+
+    private async Task ReloadMissions() { missionPage = 1; expanded = null; await LoadMissions(); }
+    private async Task MissionPage(int p) { missionPage = p; expanded = null; await LoadMissions(); }
+    private async Task ReloadDetections() { detPage = 1; await LoadDetections(); }
+    private async Task DetectionPage(int p) { detPage = p; await LoadDetections(); }
+
+    private async Task DebounceDetections()
+    {
+        debounce?.Cancel();
+        var cts = debounce = new CancellationTokenSource();
+        try { await Task.Delay(300, cts.Token); } catch (TaskCanceledException) { return; }
+        await ReloadDetections();
+    }
+
+    private async Task Expand(Mission m)
+    {
+        if (expanded == m.Id) { expanded = null; return; }
+        expanded = m.Id;
+        missionScans = await Detections.GetBetweenAsync(m.StartedAt, m.CompletedAt ?? DateTime.UtcNow, 12);
+    }
+
+    private void OnData() => _ = InvokeAsync(async () =>
+    {
+        await LoadSummary();
+        await LoadMissions();
+        if (detPage == 1) await LoadDetections();
+        StateHasChanged();
+    });
+
+    public void Dispose()
+    {
+        Live.DataChanged -= OnData;
+        debounce?.Cancel();
+    }
+}

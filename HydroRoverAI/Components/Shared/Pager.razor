@@ -1,0 +1,34 @@
+@if (Pages > 1)
+{
+    <div class="pagination">
+        <button class="btn btn-outline" disabled="@(Page <= 1)" @onclick="() => OnPage.InvokeAsync(Page - 1)"><Icon Name="chevron-left" Size="14" /> Prev</button>
+        @foreach (var p in Window())
+        {
+            if (p == 0) { <span class="muted">…</span> }
+            else { <button class="page-num @(p == Page ? "on" : "")" @onclick="() => OnPage.InvokeAsync(p)">@p</button> }
+        }
+        <button class="btn btn-outline" disabled="@(Page >= Pages)" @onclick="() => OnPage.InvokeAsync(Page + 1)">Next <Icon Name="chevron-right" Size="14" /></button>
+    </div>
+}
+@code {
+    [Parameter] public int Page { get; set; } = 1;
+    [Parameter] public int PageSize { get; set; } = 10;
+    [Parameter] public int Total { get; set; }
+    [Parameter] public EventCallback<int> OnPage { get; set; }
+
+    private int Pages => Math.Max(1, (int)Math.Ceiling(Total / (double)PageSize));
+
+    /// <summary>Page numbers to show; 0 marks a gap.</summary>
+    private IEnumerable<int> Window()
+    {
+        var set = new SortedSet<int> { 1, Pages };
+        for (var p = Page - 1; p <= Page + 1; p++) if (p >= 1 && p <= Pages) set.Add(p);
+        var prev = 0;
+        foreach (var p in set)
+        {
+            if (prev != 0 && p - prev > 1) yield return 0;
+            yield return p;
+            prev = p;
+        }
+    }
+}

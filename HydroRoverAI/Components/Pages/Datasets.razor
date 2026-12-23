@@ -1,0 +1,235 @@
+@page "/datasets"
+@inject IDatasetService Data
+@inject IConfiguration Config
+
+<PageTitle>Datasets · HydroRover AI</PageTitle>
+
+<div class="page-heading">
+    <div><div class="eyebrow">INSIGHTS / DATASETS</div><h1>Datasets</h1><p>Raw lettuce photos for testing and training. They are stored as plain files in the <code>datasets</code> folder of the project.</p></div>
+    <button class="btn btn-outline" @onclick="Reload" title="Pick up files copied into the folder by hand"><Icon Name="refresh" Size="14" /> Refresh</button>
+</div>
+
+<div class="stats-grid">
+    <StatCard Title="Raw · not sorted" Value="@summary.Raw.ToString()" Icon="◌" Foot="datasets/raw" />
+    <StatCard Title="Healthy" Value="@summary.Healthy.ToString()" Icon="✓" Foot="datasets/healthy" />
+    <StatCard Title="Defective" Value="@summary.Defective.ToString()" Icon="!" Foot="datasets/defective" />
+    <StatCard Title="Total size" Value="@Size(summary.TotalBytes)" Icon="▤" Foot="@($"{summary.Total} image{(summary.Total == 1 ? "" : "s")}")" />
+</div>
+
+<div class="content-grid ds-top">
+    <section class="panel">
+        <div class="section-head"><div><h3>Add images</h3><p>JPG, PNG, WebP or BMP · up to @(DatasetService.MaxFileBytes / 1024 / 1024) MB each · many at once</p></div></div>
+        <div class="ds-target">
+            <label><span>Put them in</span>
+                <select class="form-control" @bind="uploadFolder" id="ds-folder">
+                    <option value="raw">Raw · sort later</option>
+                    <option value="healthy">Healthy</option>
+                    <option value="defective">Defective</option>
+                </select>
+            </label>
+            @if (uploadFolder == "defective")
+            {
+                <label><span>Defect (optional)</span>
+                    <select class="form-control" @bind="uploadDisease">
+                        <option value="">Not specified</option>
+                        @foreach (var d in DatasetService.Diseases) { <option value="@d">@Pretty(d)</option> }
+                    </select>
+                </label>
+            }
+        </div>
+        <label class="ds-drop @(uploading ? "busy" : "")">
+            <InputFile OnChange="Upload" multiple accept=".jpg,.jpeg,.png,.webp,.bmp" disabled="@uploading" id="ds-input" />
+            <Lettuce Width="74" Height="58" />
+            @if (uploading)
+            {
+                <b>Uploading @uploadDone of @uploadTotal…</b>
+                <div class="progress-track"><div class="progress-fill" style="width:@(uploadTotal == 0 ? 0 : uploadDone * 100 / uploadTotal)%"></div></div>
+            }
+            else
+            {
+                <b>Drop lettuce photos here</b>
+                <small>or click to choose files</small>
+            }
+        </label>
+        @if (!string.IsNullOrEmpty(uploadMessage))
+        {
+            <p class="ds-msg @(uploadBad ? "bad" : "")">@uploadMessage</p>
+        }
+        @foreach (var e in uploadErrors.Take(5)) { <p class="ds-msg bad">✕ @e</p> }
+    </section>
+
+    <section class="panel dev-panel">
+        <div class="section-head"><div><h3>For developers</h3><p>Add datasets without the dashboard</p></div><span class="result-pill @(ApiKeySet ? "healthy" : "sick")">@(ApiKeySet ? "API KEY ON" : "API OPEN · LOCAL")</span></div>
+        <ol class="dev-steps">
+            <li><b>Copy files into the folder</b><span>Drop images into <code>datasets/raw</code>, <code>datasets/healthy</code> or <code>datasets/defective/&lt;defect&gt;</code>, then press Refresh.</span>
+                <code class="dev-path" title="Folder on this computer">@summary.RootPath</code></li>
+            <li><b>Upload over HTTP</b><span>Multipart form, field name <code>files</code>:</span>
+                <pre>curl -F "files=@@leaf1.jpg" -F "files=@@leaf2.jpg" @(ApiKeySet ? "-H \"X-Api-Key: <key>\" " : "")@(BaseUrl)/api/datasets/raw</pre></li>
+            <li><b>List what's there</b><span><code>GET /api/datasets?folder=raw</code> returns counts and image URLs.</span></li>
+            <li><b>Send AI results</b><span><code>POST /api/detections</code> (JSON) adds a detection to the gallery. See the README.</span></li>
+        </ol>
+    </section>
+</div>
+
+<section class="panel">
+    <div class="section-head ds-head">
+        <div class="ds-tabs" role="tablist">
+            @foreach (var (key, label, count) in Tabs)
+            {
+                <button role="tab" aria-selected="@(tab == key ? "true" : "false")" class="@(tab == key ? "on" : "")" @onclick="() => SetTab(key)">@label <em>@count</em></button>
+            }
+        </div>
+        <input class="form-control ds-search" placeholder="Search file names…" @bind="search" @bind:event="oninput" @bind:after="() => page = 1" />
+    </div>
+
+    @if (Filtered.Count == 0)
+    {
+        <div class="ds-empty">
+            <Lettuce Width="110" Height="86" />
+            <h3>@(summary.Total == 0 ? "No images yet" : "Nothing matches")</h3>
+            <p>@(summary.Total == 0 ? "The datasets folder is empty. Upload raw photos above, or copy them into datasets/raw and press Refresh." : "Try another tab or clear the search.")</p>
+        </div>
+    }
+    else
+    {
+        <div class="ds-grid">
+            @foreach (var img in PageItems)
+            {
+                <figure class="ds-card @img.Folder" @key="img.Path">
+                    <a href="@Url(img)" target="_blank" rel="noopener" class="ds-thumb" title="Open full size"><img src="@Url(img)" alt="@img.Name" loading="lazy" /></a>
+                    <figcaption>
+                        <b title="@img.Path">@img.Name</b>
+                        <small>@Size(img.Bytes) · @Ui.Local(img.ModifiedUtc).ToString("MMM d, HH:mm")</small>
+                        <span class="ds-label @img.Folder">@(img.Folder == "defective" && img.Disease != null ? Pretty(img.Disease) : Pretty(img.Folder))</span>
+                    </figcaption>
+                    <div class="ds-actions">
+                        @if (confirmDelete == img.Path)
+                        {
+                            <button class="danger" @onclick="() => Delete(img)">Delete file</button>
+                            <button @onclick="() => confirmDelete = null">Keep</button>
+                        }
+                        else
+                        {
+                            @if (img.Folder != "healthy") { <button class="ok" @onclick='() => Move(img, "healthy")' title="Move to healthy">✓ Healthy</button> }
+                            @if (img.Folder != "defective") { <button class="warn" @onclick='() => Move(img, "defective")' title="Move to defective">! Defective</button> }
+                            @if (img.Folder != "raw") { <button @onclick='() => Move(img, "raw")' title="Move back to raw">↺ Raw</button> }
+                            <button class="icon" @onclick="() => confirmDelete = img.Path" title="Delete"><Icon Name="trash" Size="13" /></button>
+                        }
+                    </div>
+                </figure>
+            }
+        </div>
+        <Pager Page="page" PageSize="PageSize" Total="Filtered.Count" OnPage="p => page = p" />
+    }
+    @if (!string.IsNullOrEmpty(actionMessage))
+    {
+        <p class="ds-msg @(actionBad ? "bad" : "")">@actionMessage</p>
+    }
+</section>
+
+@code {
+    private const int PageSize = 36;
+    private DatasetSummary summary = new("", 0, 0, 0, 0);
+    private List<DatasetImage> images = [];
+    private string tab = "all", search = "", uploadFolder = "raw", uploadDisease = "";
+    private int page = 1, uploadDone, uploadTotal;
+    private bool uploading, uploadBad, actionBad;
+    private string uploadMessage = "", actionMessage = "";
+    private string? confirmDelete;
+    private List<string> uploadErrors = [];
+
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+
+    private bool ApiKeySet => !string.IsNullOrEmpty(Config["Api:Key"]);
+    private string BaseUrl => Nav.BaseUri.TrimEnd('/');
+
+    private IEnumerable<(string Key, string Label, int Count)> Tabs =>
+    [
+        ("all", "All", summary.Total), ("raw", "Raw", summary.Raw), ("healthy", "Healthy", summary.Healthy), ("defective", "Defective", summary.Defective)
+    ];
+
+    private List<DatasetImage> Filtered => images
+        .Where(i => tab == "all" || i.Folder == tab)
+        .Where(i => string.IsNullOrWhiteSpace(search) || i.Path.Contains(search.Trim(), StringComparison.OrdinalIgnoreCase))
+        .ToList();
+
+    private IEnumerable<DatasetImage> PageItems => Filtered.Skip((page - 1) * PageSize).Take(PageSize);
+
+    protected override void OnInitialized() => Reload();
+
+    private void Reload()
+    {
+        summary = Data.Summary();
+        images = Data.List().ToList();
+        var pages = Math.Max(1, (int)Math.Ceiling(Filtered.Count / (double)PageSize));
+        if (page > pages) page = pages;
+    }
+
+    private void SetTab(string key) { tab = key; page = 1; confirmDelete = null; }
+
+    private async Task Upload(InputFileChangeEventArgs e)
+    {
+        uploadErrors = [];
+        uploadMessage = "";
+        IReadOnlyList<IBrowserFile> files;
+        try { files = e.GetMultipleFiles(500); }
+        catch (InvalidOperationException) { uploadBad = true; uploadMessage = "Pick at most 500 files at a time."; return; }
+        uploading = true; uploadDone = 0; uploadTotal = files.Count;
+        var saved = 0;
+        foreach (var f in files)
+        {
+            try
+            {
+                await using var stream = f.OpenReadStream(DatasetService.MaxFileBytes);
+                await Data.SaveAsync(uploadFolder, uploadFolder == "defective" ? uploadDisease : null, f.Name, stream);
+                saved++;
+            }
+            catch (IOException ex) when (ex.Message.Contains("exceeds the maximum")) { uploadErrors.Add($"{f.Name} is larger than {DatasetService.MaxFileBytes / 1024 / 1024} MB."); }
+            catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or IOException) { uploadErrors.Add(ex.Message); }
+            uploadDone++;
+            StateHasChanged();
+        }
+        uploading = false;
+        uploadBad = saved == 0;
+        uploadMessage = saved == 0 ? "No images were added." : $"Added {saved} image{(saved == 1 ? "" : "s")} to datasets/{uploadFolder}{(uploadFolder == "defective" && uploadDisease != "" ? "/" + uploadDisease : "")}.";
+        tab = uploadFolder; page = 1;
+        Reload();
+    }
+
+    private void Move(DatasetImage img, string folder)
+    {
+        try
+        {
+            Data.Move(img.Path, folder, null);
+            actionBad = false;
+            actionMessage = $"Moved {img.Name} to {Pretty(folder).ToLowerInvariant()}.";
+        }
+        catch (Exception ex) when (ex is IOException or ArgumentException or UnauthorizedAccessException) { actionBad = true; actionMessage = "Could not move it: " + ex.Message; }
+        Reload();
+    }
+
+    private void Delete(DatasetImage img)
+    {
+        try
+        {
+            Data.Delete(img.Path);
+            actionBad = false;
+            actionMessage = $"Deleted {img.Name}.";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { actionBad = true; actionMessage = "Could not delete it: " + ex.Message; }
+        confirmDelete = null;
+        Reload();
+    }
+
+    private static string Url(DatasetImage i) => "/datasets/file/" + string.Join('/', i.Path.Split('/').Select(Uri.EscapeDataString));
+
+    private static string Pretty(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..].Replace('-', ' ');
+
+    private static string Size(long bytes) => bytes switch
+    {
+        < 1024 => $"{bytes} B",
+        < 1024 * 1024 => $"{bytes / 1024.0:0} KB",
+        < 1024L * 1024 * 1024 => $"{bytes / 1024.0 / 1024:0.0} MB",
+        _ => $"{bytes / 1024.0 / 1024 / 1024:0.00} GB"
+    };
+}
