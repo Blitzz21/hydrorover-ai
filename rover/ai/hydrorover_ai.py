@@ -141,8 +141,9 @@ class SymptomDetector:
         scores = 1.0 / (1.0 + np.exp(-logits))           # one sigmoid score per class
         boxes = []
         for (cx, cy, w, h), sc in zip(dets, scores):
+            sc = sc[:len(self.classes)]                  # the model has one spare column past our classes
             k = int(np.argmax(sc)); conf = float(sc[k])
-            if conf < self.threshold or k >= len(self.classes):
+            if conf < self.threshold:
                 continue
             x0, y0 = max(0.0, float(cx - w / 2)), max(0.0, float(cy - h / 2))
             boxes.append(Box(self.classes[k], conf, x0, y0, min(float(w), 1 - x0), min(float(h), 1 - y0)))

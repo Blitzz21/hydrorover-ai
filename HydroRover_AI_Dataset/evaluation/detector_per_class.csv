@@ -1,0 +1,9 @@
+class,test_boxes,AP50,AP50_95
+healthy,12,0.208,0.058
+bacterial_unspecified,7,0.084,0.018
+downy_mildew,265,0.126,0.030
+powdery_mildew,6,0.207,0.079
+septoria_leaf_spot,4,0.752,0.295
+viral_mosaic_like,190,0.607,0.204
+wilt_leaf_blight_unspecified,4,0.110,0.072
+rhizoctonia_related,334,0.613,0.143

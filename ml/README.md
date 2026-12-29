@@ -65,7 +65,10 @@ ml\.venv\Scripts\python ml\scripts\export_onnx.py
 ml\.venv\Scripts\pip install "rfdetr[train]"
 ml\.venv\Scripts\python ml\scripts\build_detection.py
 ml\.venv\Scripts\python ml\scripts\train_detector.py
+ml\.venv\Scripts\python ml\scripts\evaluate_detector.py   # per-class scores of the exported ONNX
 ```
+
+First detector results (143 test photos): mAP50 0.338. Per class: `HydroRover_AI_Dataset/evaluation/detector_report.md`.
 
 Keep the API key out of files and commits. Set it in the terminal as above.
 

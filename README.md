@@ -162,7 +162,7 @@ See [rover/ai/README.md](rover/ai/README.md).
 
 **Status:**
 - The classifier is trained: 96.1% accuracy and 0.901 macro-F1 on 736 test photos it never saw ([report](HydroRover_AI_Dataset/evaluation/report.md)). Those photos come from public datasets, so expect lower accuracy on the rover's own camera.
-- The symptom detector (RF-DETR Nano) is being trained on 613 box-labelled photos ([dataset](HydroRover_AI_Dataset/documentation/detection_dataset.md)).
+- The symptom detector (RF-DETR Nano) is trained on 613 box-labelled photos: mAP50 0.338 on 143 test photos ([report](HydroRover_AI_Dataset/evaluation/detector_report.md)). Good on mosaic-like viral and Rhizoctonia spots (AP50 about 0.61), weak on the rest. Treat its boxes as hints for where to look; the classifier decides the result.
 - The Roboflow key goes in the environment variable `ROBOFLOW_API_KEY`. Never commit it.
 - Dataset images, model weights and the Python environment are git-ignored. They are rebuilt by the scripts.
 
