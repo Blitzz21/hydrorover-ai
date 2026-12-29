@@ -1,0 +1,234 @@
+{
+  "generated": "2026-12-29T08:56:37.158742+00:00",
+  "status_counts": {
+    "dropped": 2640,
+    "duplicate": 24145,
+    "kept": 5350
+  },
+  "unique_images": 5350,
+  "class_counts": {
+    "unknown_needs_review": 225,
+    "healthy": 2694,
+    "fungal_unspecified": 631,
+    "bacterial_unspecified": 841,
+    "powdery_mildew": 124,
+    "wilt_leaf_blight_unspecified": 72,
+    "septoria_leaf_spot": 61,
+    "downy_mildew": 228,
+    "viral_mosaic_like": 165,
+    "disease_unspecified": 176,
+    "rhizoctonia_related": 133
+  },
+  "trainable": [
+    "bacterial_unspecified",
+    "downy_mildew",
+    "fungal_unspecified",
+    "healthy",
+    "powdery_mildew",
+    "rhizoctonia_related",
+    "septoria_leaf_spot",
+    "viral_mosaic_like",
+    "wilt_leaf_blight_unspecified"
+  ],
+  "split_counts": {
+    "bacterial_unspecified": {
+      "train": 589,
+      "test": 126,
+      "val": 126
+    },
+    "downy_mildew": {
+      "train": 162,
+      "test": 34,
+      "val": 32
+    },
+    "fungal_unspecified": {
+      "train": 442,
+      "val": 95,
+      "test": 94
+    },
+    "healthy": {
+      "train": 1886,
+      "test": 404,
+      "val": 404
+    },
+    "powdery_mildew": {
+      "train": 87,
+      "val": 19,
+      "test": 18
+    },
+    "rhizoctonia_related": {
+      "val": 20,
+      "train": 94,
+      "test": 19
+    },
+    "septoria_leaf_spot": {
+      "train": 43,
+      "test": 9,
+      "val": 9
+    },
+    "viral_mosaic_like": {
+      "train": 116,
+      "val": 27,
+      "test": 22
+    },
+    "wilt_leaf_blight_unspecified": {
+      "train": 51,
+      "val": 11,
+      "test": 10
+    }
+  },
+  "viewpoints": {
+    "unknown": 5346,
+    "whole_plant": 1,
+    "macro": 2,
+    "top": 1
+  },
+  "severities": {
+    "unknown": 5152,
+    "early": 197,
+    "severe": 1
+  },
+  "dropped_labels": {
+    "Shepherd_purse_weeds": 2640
+  },
+  "review_labels": {
+    "fungal": 33,
+    "healthy": 37,
+    "Powdery_mildew_on_lettuce": 23,
+    "Septoria_Blight_on_lettuce": 18,
+    "Wilt_and_leaf_blight_on_lettuce": 12,
+    "Downy_mildew_on_lettuce": 22,
+    "Viral": 17,
+    "Bacterial": 56,
+    "H": 3,
+    "Downy_mildew": 2,
+    "Septoria_blight": 1,
+    "D": 1
+  },
+  "label_mapping": [
+    [
+      "Bacterial",
+      "bacterial_unspecified"
+    ],
+    [
+      "Bacterial",
+      "unknown_needs_review"
+    ],
+    [
+      "D",
+      "disease_unspecified"
+    ],
+    [
+      "D",
+      "unknown_needs_review"
+    ],
+    [
+      "Downy Mildew",
+      "downy_mildew"
+    ],
+    [
+      "Downy_mildew",
+      "downy_mildew"
+    ],
+    [
+      "Downy_mildew",
+      "unknown_needs_review"
+    ],
+    [
+      "Downy_mildew_on_lettuce",
+      "downy_mildew"
+    ],
+    [
+      "Downy_mildew_on_lettuce",
+      "unknown_needs_review"
+    ],
+    [
+      "H",
+      "healthy"
+    ],
+    [
+      "H",
+      "unknown_needs_review"
+    ],
+    [
+      "Healthy",
+      "healthy"
+    ],
+    [
+      "Mosaic Virus",
+      "viral_mosaic_like"
+    ],
+    [
+      "Powdery_mildew",
+      "powdery_mildew"
+    ],
+    [
+      "Powdery_mildew_on_lettuce",
+      "powdery_mildew"
+    ],
+    [
+      "Powdery_mildew_on_lettuce",
+      "unknown_needs_review"
+    ],
+    [
+      "Rhizoctonia Solani",
+      "rhizoctonia_related"
+    ],
+    [
+      "Septoria_Blight_on_lettuce",
+      "septoria_leaf_spot"
+    ],
+    [
+      "Septoria_Blight_on_lettuce",
+      "unknown_needs_review"
+    ],
+    [
+      "Septoria_blight",
+      "septoria_leaf_spot"
+    ],
+    [
+      "Septoria_blight",
+      "unknown_needs_review"
+    ],
+    [
+      "Shepherd_purse_weeds",
+      ""
+    ],
+    [
+      "Viral",
+      "unknown_needs_review"
+    ],
+    [
+      "Viral",
+      "viral_mosaic_like"
+    ],
+    [
+      "Wilt_and_leaf_blight",
+      "wilt_leaf_blight_unspecified"
+    ],
+    [
+      "Wilt_and_leaf_blight_on_lettuce",
+      "unknown_needs_review"
+    ],
+    [
+      "Wilt_and_leaf_blight_on_lettuce",
+      "wilt_leaf_blight_unspecified"
+    ],
+    [
+      "fungal",
+      "fungal_unspecified"
+    ],
+    [
+      "fungal",
+      "unknown_needs_review"
+    ],
+    [
+      "healthy",
+      "healthy"
+    ],
+    [
+      "healthy",
+      "unknown_needs_review"
+    ]
+  ]
+}

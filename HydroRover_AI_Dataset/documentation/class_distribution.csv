@@ -1,0 +1,62 @@
+group,class,name,unique_images,train,val,test,status
+healthy,healthy,Healthy lettuce,2694,1886,404,404,trained
+fungal,downy_mildew,Downy mildew,228,162,32,34,trained
+fungal,powdery_mildew,Powdery mildew,124,87,19,18,trained
+fungal,gray_mold,Gray mold (Botrytis),0,0,0,0,NO DATA
+fungal,white_mold,White mold (Sclerotinia),0,0,0,0,NO DATA
+fungal,bottom_rot,Bottom rot (Rhizoctonia),0,0,0,0,NO DATA
+fungal,lettuce_drop,Lettuce drop (Sclerotinia minor),0,0,0,0,NO DATA
+fungal,anthracnose,Anthracnose,0,0,0,0,NO DATA
+fungal,septoria_leaf_spot,Septoria leaf spot,61,43,9,9,trained
+fungal,cercospora_leaf_spot,Cercospora leaf spot,0,0,0,0,NO DATA
+fungal,alternaria_leaf_spot,Alternaria leaf spot,0,0,0,0,NO DATA
+fungal,fusarium_wilt,Fusarium wilt,0,0,0,0,NO DATA
+fungal,verticillium_wilt,Verticillium wilt,0,0,0,0,NO DATA
+fungal,pythium_root_rot,Pythium root rot,0,0,0,0,NO DATA
+fungal,phytophthora_root_crown_rot,Phytophthora root and crown rot,0,0,0,0,NO DATA
+fungal,rhizoctonia_related,Rhizoctonia-related disease,133,94,20,19,trained
+fungal,fungal_unspecified,Fungal symptoms (pathogen not specified by source),631,442,95,94,trained
+bacterial,bacterial_leaf_spot,Bacterial leaf spot,0,0,0,0,NO DATA
+bacterial,bacterial_soft_rot,Bacterial soft rot,0,0,0,0,NO DATA
+bacterial,bacterial_head_rot,Bacterial head rot,0,0,0,0,NO DATA
+bacterial,bacterial_butt_rot,Bacterial butt rot,0,0,0,0,NO DATA
+bacterial,bacterial_stem_rot,Bacterial stem rot,0,0,0,0,NO DATA
+bacterial,corky_root,Corky root,0,0,0,0,NO DATA
+bacterial,bacterial_unspecified,Bacterial symptoms (pathogen not specified by source),841,589,126,126,trained
+viral,lettuce_mosaic_virus,Lettuce mosaic virus (lab-confirmed),0,0,0,0,NO DATA
+viral,lettuce_big_vein,Lettuce big vein,0,0,0,0,NO DATA
+viral,cucumber_mosaic_virus,Cucumber mosaic virus,0,0,0,0,NO DATA
+viral,turnip_mosaic_virus,Turnip mosaic virus,0,0,0,0,NO DATA
+viral,alfalfa_mosaic_virus,Alfalfa mosaic virus,0,0,0,0,NO DATA
+viral,tomato_spotted_wilt_virus,Tomato spotted wilt virus,0,0,0,0,NO DATA
+viral,impatiens_necrotic_spot_virus,Impatiens necrotic spot virus,0,0,0,0,NO DATA
+viral,viral_mosaic_like,Mosaic-like viral symptoms (virus not confirmed),165,116,27,22,trained
+nutrient_deficiencies,calcium_deficiency,Calcium deficiency,0,0,0,0,NO DATA
+nutrient_deficiencies,nitrogen_deficiency,Nitrogen deficiency,0,0,0,0,NO DATA
+nutrient_deficiencies,potassium_deficiency,Potassium deficiency,0,0,0,0,NO DATA
+nutrient_deficiencies,magnesium_deficiency,Magnesium deficiency,0,0,0,0,NO DATA
+nutrient_deficiencies,iron_deficiency,Iron deficiency,0,0,0,0,NO DATA
+nutrient_deficiencies,phosphorus_deficiency,Phosphorus deficiency,0,0,0,0,NO DATA
+nutrient_deficiencies,sulfur_deficiency,Sulfur deficiency,0,0,0,0,NO DATA
+nutrient_deficiencies,boron_deficiency,Boron deficiency,0,0,0,0,NO DATA
+nutrient_deficiencies,nutrient_deficiency_unspecified,Nutrient deficiency (nutrient not specified),0,0,0,0,NO DATA
+physiological_disorders,tipburn,Tipburn,0,0,0,0,NO DATA
+physiological_disorders,heat_stress,Heat stress,0,0,0,0,NO DATA
+physiological_disorders,cold_injury,Cold injury,0,0,0,0,NO DATA
+physiological_disorders,salinity_stress,Salinity stress,0,0,0,0,NO DATA
+physiological_disorders,water_stress,Water stress,0,0,0,0,NO DATA
+physiological_disorders,sunscald,Sunscald,0,0,0,0,NO DATA
+physiological_disorders,edema,Edema,0,0,0,0,NO DATA
+pest_damage,aphid_infestation,Aphid infestation,0,0,0,0,NO DATA
+pest_damage,thrips_damage,Thrips damage,0,0,0,0,NO DATA
+pest_damage,leaf_miner_damage,Leaf miner damage,0,0,0,0,NO DATA
+pest_damage,caterpillar_damage,Caterpillar damage,0,0,0,0,NO DATA
+pest_damage,slug_damage,Slug damage,0,0,0,0,NO DATA
+pest_damage,spider_mite_damage,Spider mite damage,0,0,0,0,NO DATA
+pest_damage,whitefly_infestation,Whitefly infestation,0,0,0,0,NO DATA
+pest_damage,flea_beetle_damage,Flea beetle damage,0,0,0,0,NO DATA
+pest_damage,leafhopper_damage,Leafhopper damage,0,0,0,0,NO DATA
+physical_damage,physical_damage,Physical or mechanical damage,0,0,0,0,NO DATA
+unknown,wilt_leaf_blight_unspecified,Wilt or leaf blight (cause not confirmed),72,51,11,10,trained
+unknown,disease_unspecified,"Diseased, type not given by source",176,0,0,0,not trainable (label names no condition)
+unknown,unknown_needs_review,Unknown / needs human review,225,0,0,0,not trainable (label names no condition)

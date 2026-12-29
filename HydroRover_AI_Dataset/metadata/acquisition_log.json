@@ -1,0 +1,192 @@
+{
+  "started": "2026-12-29T08:28:13.860519+00:00",
+  "sources": [
+    {
+      "name": "Lettuce Disease Classification",
+      "url": "https://universe.roboflow.com/lettuce-gjt5u/lettuce-disease-uuxm6",
+      "listed_images": 4334,
+      "folder": "lettuce-gjt5u__lettuce-disease-uuxm6",
+      "project_type": "classification",
+      "version": 3,
+      "export_format": "folder",
+      "license": "CC BY 4.0",
+      "classes": {
+        "fungal": 543,
+        "Bacterial": 1210,
+        "Powdery_mildew_on_lettuce": 531,
+        "Wilt_and_leaf_blight_on_lettuce": 423,
+        "healthy": 1627
+      },
+      "status": "downloaded",
+      "files_on_disk": 11052
+    },
+    {
+      "name": "Lettuce Leaf Disease",
+      "url": "https://universe.roboflow.com/test-data-zciea/lettuce-leaf-disease-my74f",
+      "listed_images": 2387,
+      "folder": "test-data-zciea__lettuce-leaf-disease-my74f",
+      "project_type": "classification",
+      "version": 1,
+      "export_format": "folder",
+      "license": "CC BY 4.0",
+      "classes": {
+        "Downy_mildew_on_lettuce": 682,
+        "Septoria_Blight_on_lettuce": 667,
+        "Wilt_and_leaf_blight_on_lettuce": 483,
+        "Powdery_mildew_on_lettuce": 555
+      },
+      "status": "downloaded",
+      "files_on_disk": 2387
+    },
+    {
+      "name": "Lettuce Disease Detection",
+      "url": "https://universe.roboflow.com/lettuce-disease-detection-exfrs/lettuce-disease-detection-m4ngm",
+      "listed_images": 2329,
+      "folder": "lettuce-disease-detection-exfrs__lettuce-disease-detection-m4ngm",
+      "project_type": "classification",
+      "version": 1,
+      "export_format": "folder",
+      "license": "CC BY 4.0",
+      "classes": {
+        "Bacterial": 17,
+        "Powdery_mildew": 18,
+        "Downy_mildew": 30,
+        "Wilt_and_leaf_blight": 6,
+        "Septoria_blight": 18,
+        "Viral": 15,
+        "Shepherd_purse_weeds": 1102,
+        "Healthy": 1123
+      },
+      "status": "downloaded",
+      "files_on_disk": 5591
+    },
+    {
+      "name": "Lettuce Disease Object Detection",
+      "url": "https://universe.roboflow.com/cv-tomato-disease/lettuce-disease-auek1",
+      "listed_images": 2132,
+      "folder": "cv-tomato-disease__lettuce-disease-auek1",
+      "project_type": "object-detection",
+      "version": 1,
+      "export_format": "coco",
+      "license": "CC BY 4.0",
+      "classes": {
+        "Bacterial": 374,
+        "healthy": 460,
+        "Downy_mildew_on_lettuce": 381,
+        "Viral": 397,
+        "Septoria_Blight_on_lettuce": 404,
+        "Wilt_and_leaf_blight_on_lettuce": 443,
+        "Powdery_mildew_on_lettuce": 337
+      },
+      "status": "downloaded",
+      "files_on_disk": 1536
+    },
+    {
+      "name": "Lettuce Diseases Object Detection",
+      "url": "https://universe.roboflow.com/hebu-come/lettuce-diseases-qzf3a",
+      "listed_images": 749,
+      "folder": "hebu-come__lettuce-diseases-qzf3a",
+      "project_type": "object-detection",
+      "version": 2,
+      "export_format": "coco",
+      "license": "CC BY 4.0",
+      "classes": {
+        "Romaine-Lettuce": 0,
+        "Downy Mildew": 2180,
+        "Mosaic Virus": 1360,
+        "Rhizoctonia Solani": 2221
+      },
+      "status": "downloaded",
+      "files_on_disk": 1498
+    },
+    {
+      "name": "Lettuce Disease Classification (small)",
+      "url": "https://universe.roboflow.com/lettuce-iyoop/lettuce-disease-cge82",
+      "listed_images": 523,
+      "folder": "lettuce-iyoop__lettuce-disease-cge82",
+      "project_type": "classification",
+      "version": 6,
+      "export_format": "folder",
+      "license": "Public Domain",
+      "classes": {
+        "Unlabeled": 80,
+        "D": 269,
+        "H": 254
+      },
+      "status": "downloaded",
+      "files_on_disk": 1409
+    },
+    {
+      "name": "Lettuce Leaf Disease Identifier",
+      "url": "https://universe.roboflow.com/uc-c4uq2/lettuce-leaf-disease-identifier-xjj02",
+      "listed_images": 220,
+      "folder": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02",
+      "project_type": "classification",
+      "version": 2,
+      "export_format": "folder",
+      "license": "Public Domain",
+      "classes": {
+        "D": 110,
+        "H": 110
+      },
+      "status": "downloaded",
+      "files_on_disk": 320
+    },
+    {
+      "name": "Lettuce Classification",
+      "url": "https://universe.roboflow.com/2g-care-spice/lettuce-classification",
+      "listed_images": 1536,
+      "folder": "2g-care-spice__lettuce-classification",
+      "project_type": "classification",
+      "version": 7,
+      "export_format": "folder",
+      "license": "CC BY 4.0",
+      "classes": {
+        "Bacterial": 198,
+        "Downy_mildew_on_lettuce": 244,
+        "healthy": 209,
+        "Viral": 233,
+        "Septoria_Blight_on_lettuce": 250,
+        "Wilt_and_leaf_blight_on_lettuce": 201,
+        "Powdery_mildew_on_lettuce": 201
+      },
+      "status": "downloaded",
+      "files_on_disk": 3994
+    },
+    {
+      "name": "Alternate Lettuce Disease Dataset",
+      "url": "https://universe.roboflow.com/leaf-5npig/lettuce-disease-uuxm6-2pz3s",
+      "listed_images": 4334,
+      "folder": "leaf-5npig__lettuce-disease-uuxm6-2pz3s",
+      "project_type": "classification",
+      "version": 1,
+      "export_format": "folder",
+      "license": "CC BY 4.0",
+      "classes": {
+        "fungal": 543,
+        "Bacterial": 1210,
+        "Powdery_mildew_on_lettuce": 531,
+        "Wilt_and_leaf_blight_on_lettuce": 423,
+        "healthy": 1627
+      },
+      "status": "downloaded",
+      "files_on_disk": 4334
+    },
+    {
+      "name": "Lettuce Disease Image Model",
+      "url": "https://universe.roboflow.com/lettuce-dataset-htv4e/lettuce-disease-imagemodel",
+      "listed_images": 86,
+      "folder": "lettuce-dataset-htv4e__lettuce-disease-imagemodel",
+      "status": "failed",
+      "error": "Not found (404): the project may be private, renamed or deleted."
+    },
+    {
+      "name": "PlantVillage Dataset",
+      "url": "https://github.com/spMohanty/PlantVillage-Dataset",
+      "listed_images": 54306,
+      "status": "excluded",
+      "reason": "No lettuce class. Its 38 classes cover apple, blueberry, cherry, corn, grape, orange, peach, bell pepper, potato, raspberry, soybean, squash, strawberry and tomato. Training on it would teach the model other crops' diseases. ImageNet-pretrained weights already give the model general plant/leaf features, so it adds nothing for lettuce."
+    }
+  ],
+  "finished": "2026-12-29T08:39:27.350394+00:00"
+}
