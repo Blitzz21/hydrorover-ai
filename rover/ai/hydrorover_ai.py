@@ -282,7 +282,10 @@ def report(dashboard: str, img: Image.Image, data: dict, api_key: str = "") -> b
 
 
 def flush(dashboard: str, api_key: str = "", limit: int = 50) -> int:
-    """Uploads queued detections, oldest first; deletes each only after the dashboard accepted it."""
+    """Uploads queued detections, oldest first; deletes each only after the dashboard accepted it.
+
+    One the dashboard refuses as invalid (400/413/422) moves to QUEUE_DIR/rejected, so it can't block the rest.
+    """
     import requests
     sent = 0
     for meta in sorted(QUEUE_DIR.glob("*.json"))[:limit] if QUEUE_DIR.exists() else []:
@@ -290,8 +293,14 @@ def flush(dashboard: str, api_key: str = "", limit: int = 50) -> int:
         try:
             r = requests.post(f"{dashboard.rstrip('/')}/api/detections/upload", files={"image": ("photo.jpg", jpg.read_bytes(), "image/jpeg")},
                               data={"data": meta.read_text(encoding="utf-8")}, headers={"X-Api-Key": api_key} if api_key else {}, timeout=15)
+            if r.status_code in (400, 413, 422):
+                bad = QUEUE_DIR / "rejected"; bad.mkdir(exist_ok=True)
+                meta.replace(bad / meta.name)
+                if jpg.exists(): jpg.replace(bad / jpg.name)
+                print(f"dashboard refused {meta.name} ({r.status_code}): moved to {bad}")
+                continue
             r.raise_for_status()
-        except requests.RequestException:
+        except (requests.RequestException, OSError):
             break                                     # still offline: try again later
         meta.unlink(); jpg.unlink(missing_ok=True); sent += 1
     return sent

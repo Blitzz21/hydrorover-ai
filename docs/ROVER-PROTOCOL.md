@@ -173,6 +173,13 @@ Dashboard commands arrive up to about one telemetry interval late (longer on mob
 - **Manual driving** (`move` commands) needs a live link: stop at once if the dashboard can't be reached for 2 seconds.
 - **An autonomous mission** carries on offline, because the rover's own obstacle sensor and the physical E-stop protect it. A `stop` or `estop` command queued while it was offline is carried out as soon as it reconnects.
 
+## The rover's sync service
+
+`rover/ai/hydrorover_sync.py` implements sections 1 and 4 on the Pi: it sends telemetry about once a second, saves
+events and GPS points to the SD card while offline, and when the dashboard is reachable again it sends live status
+first, then `POST /api/rover/backlog`, then the queued photos. Setup: [rover/ai/README.md](../rover/ai/README.md).
+It does not carry out commands yet.
+
 ## Minimal rover loop (Python, for reference)
 
 ```python

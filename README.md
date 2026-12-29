@@ -156,7 +156,7 @@ PlantVillage is excluded because it has no lettuce. See [ml/README.md](ml/README
 - Classifies each photo with ONNX Runtime.
 - If the plant is not clearly healthy, the RF-DETR Nano symptom detector draws boxes around the sick spots.
 - Sends photo + result + boxes to `/api/detections/upload`.
-- With no signal, it queues results on the Pi and sends them later.
+- With no signal, it queues results on the Pi. A background sync service (`hydrorover_sync.py`) sends the rover's live status to the dashboard, saves events and GPS while offline, and uploads everything once the connection is back.
 
 See [rover/ai/README.md](rover/ai/README.md).
 

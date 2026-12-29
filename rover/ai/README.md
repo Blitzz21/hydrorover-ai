@@ -63,3 +63,53 @@ The servo angles depend on how the servo is mounted. Check them with `--servo-te
 | `HYDROROVER_PWM_CHANNEL` | `2` | PWM channel for GPIO18 |
 
 Each result sent to the dashboard includes `"side": "left"` or `"right"`.
+
+## Working without internet (offline catch-up)
+
+The rover never needs the internet to do its job. With no Wi-Fi and no mobile data it keeps driving, taking photos
+and running the AI, and saves everything on the SD card. When the connection comes back, it catches up by itself.
+
+`hydrorover_sync.py` runs in the background and does this, every 1 s on Wi-Fi (3 s on mobile data):
+
+1. **Live status first.** It reads the rover's real status from the local rover API (`services/rover-api`): state,
+   stop, line sensors, obstacle distance, battery and GPS. It sends that to the dashboard, so the dashboard shows
+   the right state as soon as the rover reconnects. Readings the rover doesn't have are left out.
+2. **Then the saved GPS points and events**: path blocked, line lost, E-stop, fault, mission complete, low battery.
+   They are uploaded oldest first, with the time they happened. The dashboard marks them "(while offline)".
+3. **Then the saved photos and AI results** that `hydrorover_ai.py` queued, a few per round so live status keeps
+   flowing. They appear on the dashboard at the time each photo was taken.
+
+Nothing is deleted from the SD card until the dashboard confirms it received it. A photo the dashboard refuses as
+invalid moves to `~/hydrorover/offline/rejected/` so it can't block the others.
+
+### Set it up on the Pi
+
+```bash
+cp sync.env.example ~/hydrorover/sync.env && chmod 600 ~/hydrorover/sync.env
+nano ~/hydrorover/sync.env                       # dashboard address, rover key, local rover API token
+~/hydrorover/venv/bin/python hydrorover_sync.py --once   # one round: exit code 0 = dashboard reached
+
+sudo cp hydrorover-sync.service /etc/systemd/system/     # starts on boot, restarts if it stops
+sudo systemctl daemon-reload && sudo systemctl enable --now hydrorover-sync
+journalctl -u hydrorover-sync -f                          # watch it
+```
+
+The service file assumes the user `pi` and the repository in `/home/pi/hydrorover-ai`. Change those lines if yours
+differ.
+
+**Keep the Pi's clock right.** Offline, the Pi can't set its clock from the internet, and the dashboard ignores
+offline data with impossible times. Fit the Pi 5's RTC battery (the official one plugs into the BAT connector) so
+the clock keeps running when the rover is switched off. **[CONFIRM]** on the real Pi.
+
+### Test it on any computer
+
+```bash
+python test_sync.py
+```
+
+It runs the service against a fake dashboard on the same computer (nothing is sent to the real one): it cuts the
+connection, changes the rover's state, restores the connection and checks that status goes first, then the saved
+GPS and events, then the photos, and that nothing is lost.
+
+**Not done yet:** carrying out the dashboard's commands (start, pause, stop, manual drive). The sync service sends
+status and uploads data; it doesn't act on commands yet.

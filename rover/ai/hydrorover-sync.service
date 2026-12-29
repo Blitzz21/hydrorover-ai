@@ -1,0 +1,22 @@
+# HydroRover sync: sends live status to the dashboard and uploads what was saved offline.
+# Install (on the Pi, as the user that runs the rover, here "pi"):
+#   sudo cp hydrorover-sync.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now hydrorover-sync
+#   journalctl -u hydrorover-sync -f        # watch it
+# The keys go in /home/pi/hydrorover/sync.env (chmod 600), never in git. Copy sync.env.example to start.
+
+[Unit]
+Description=HydroRover dashboard sync (live status + offline catch-up)
+After=network.target
+Wants=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/hydrorover-ai/rover/ai
+EnvironmentFile=/home/pi/hydrorover/sync.env
+ExecStart=/home/pi/hydrorover/venv/bin/python hydrorover_sync.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
