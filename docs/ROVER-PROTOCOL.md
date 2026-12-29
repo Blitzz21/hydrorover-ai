@@ -102,7 +102,7 @@ Expected behaviour at each stop: stop, look at the lettuce on each requested sid
 
 ## 3. AI results and photos
 
-At each lettuce, run the AI on the rover (`rover/ai/hydrorover_ai.py`) and send the photo and the result together:
+At each stop, the rover turns its one camera (on the SG90 servo) to each side it must check, takes a photo and runs the AI (`rover/ai/hydrorover_ai.py`, `scan_stop()`). It sends one photo and result **per side**:
 
 `POST /api/detections/upload`, multipart/form-data with two fields:
 
@@ -114,10 +114,11 @@ At each lettuce, run the AI on the rover (`rover/ai/hydrorover_ai.py`) and send 
   "confidence": 0.87, "condition": "downy_mildew", "conditionName": "Downy mildew", "conditionGroup": "fungal",
   "needsReview": false, "modelVersion": "efficientnet_b0·f1 0.84",
   "top": [ { "condition": "downy_mildew", "confidence": 0.87 }, { "condition": "healthy", "confidence": 0.06 } ],
-  "capturedAt": "2026-12-18T02:11:30Z" }
+  "capturedAt": "2026-12-18T02:11:30Z", "side": "left" }
 ```
 
 - `condition`, `conditionName` and `conditionGroup` come from the model's `model.json`.
+- `side` is `left` or `right` (relative to the driving direction): the side the camera was turned to. The current dashboard ignores it; the side is also written in `notes`.
 - `needsReview` is true when the confidence is below the model's `review_below` threshold. The dashboard then shows a **Needs review** badge and raises an alert.
 - The photo is stored in `datasets/raw/`, so the team can sort it on the Datasets page, and sorted rover photos feed the next training run.
 - With no signal, `hydrorover_ai.report()` keeps the photo and result on the SD card. `flush()` uploads them when the rover is back online, each with its original `capturedAt`.

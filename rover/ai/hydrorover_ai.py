@@ -1,5 +1,8 @@
 """HydroRover AI on the rover (Raspberry Pi 5): photograph a lettuce, classify it, send the result.
 
+One Pi Camera V2 sits on an SG90 pan servo. At each stop the rover turns the camera to each side it must check
+(left, right or both), waits for it to settle, takes a photo and classifies it.
+
 Needs model files exported by ml/scripts/export_onnx.py in MODEL_DIR (default ~/hydrorover/model):
     hydrorover_lettuce.onnx, model.json
 
@@ -9,8 +12,19 @@ Classify and send to the dashboard (photo + result, kept offline if there is no 
     python hydrorover_ai.py --image leaf.jpg --send http://<dashboard>:5080 --plant L-A01-03 --station S03
 On the rover, take the photo with the Pi camera instead:
     python hydrorover_ai.py --camera --send http://<dashboard>:5080 --plant L-A01-03 --station S03
+Check both sides of a stop (servo turns left, photo, turns right, photo, back to centre):
+    python hydrorover_ai.py --camera --sides both --send http://<dashboard>:5080 --plant L-A01-03 --station S03
+Test the servo alone (no camera, no model):
+    python hydrorover_ai.py --servo-test
 
-The rover's mission code imports this file and calls classify() / report() at each stop.
+The rover's mission code imports this file and calls scan_stop() / report() at each stop.
+
+Servo settings come from environment variables (defaults in brackets). The angles depend on how the servo is mounted:
+check them on the real rover with --servo-test.
+    HYDROROVER_PWM_CHIP      sysfs PWM chip number [first chip found]
+    HYDROROVER_PWM_CHANNEL   PWM channel for GPIO18 [2]
+    HYDROROVER_PAN_LEFT / _RIGHT / _CENTRE   angles in degrees [170 / 10 / 90]
+    HYDROROVER_PAN_SETTLE    seconds to wait after a move before the photo [0.5]
 """
 from __future__ import annotations
 
@@ -83,22 +97,106 @@ class LettuceClassifier:
                       ms=(time.perf_counter() - t0) * 1000)
 
 
+class Camera:
+    """The Pi Camera Module V2 (IMX219) through Picamera2. Kept open for a whole stop so each photo is quick."""
+    def __init__(self):
+        from picamera2 import Picamera2
+        self.cam = Picamera2()
+        self.cam.configure(self.cam.create_still_configuration(main={"size": (1640, 1232), "format": "RGB888"}))
+        self.cam.start(); time.sleep(1.0)              # let exposure and white balance settle
+
+    def still(self) -> Image.Image:
+        return Image.fromarray(self.cam.capture_array()[..., ::-1])   # Picamera2's RGB888 is BGR in memory
+
+    def close(self):
+        self.cam.stop(); self.cam.close()
+
+    def __enter__(self): return self
+    def __exit__(self, *exc): self.close()
+
+
 def capture() -> Image.Image:
-    """One still from the Pi Camera Module V2 (IMX219) with Picamera2."""
-    from picamera2 import Picamera2
-    cam = Picamera2()
-    cam.configure(cam.create_still_configuration(main={"size": (1640, 1232), "format": "RGB888"}))
-    cam.start(); time.sleep(1.0)                      # let exposure and white balance settle
-    frame = cam.capture_array(); cam.stop(); cam.close()
-    return Image.fromarray(frame[..., ::-1])          # Picamera2's RGB888 is BGR in memory
+    """One still from the Pi camera."""
+    with Camera() as cam:
+        return cam.still()
 
 
-def payload(res: Result, plant: str, station: str, version: str, taken: datetime) -> dict:
+class PanServo:
+    """SG90 pan servo on Pi 5 GPIO18, driven by hardware PWM through sysfs (50 Hz; software PWM makes it jitter).
+
+    Needs the PWM overlay in /boot/firmware/config.txt, e.g.  dtoverlay=pwm-2chan,pin=18,func=2  [CONFIRM on the Pi]."""
+    PERIOD_NS = 20_000_000                             # 50 Hz
+    MIN_US, MAX_US = 500, 2400                         # SG90 pulse range for 0..180 degrees
+
+    def __init__(self):
+        env = os.environ.get
+        self.channel = int(env("HYDROROVER_PWM_CHANNEL", "2"))
+        self.angles = {"left": float(env("HYDROROVER_PAN_LEFT", "170")), "right": float(env("HYDROROVER_PAN_RIGHT", "10")),
+                       "centre": float(env("HYDROROVER_PAN_CENTRE", "90"))}
+        self.settle = float(env("HYDROROVER_PAN_SETTLE", "0.5"))
+        root = Path(env("HYDROROVER_PWM_SYSFS", "/sys/class/pwm"))
+        chip = env("HYDROROVER_PWM_CHIP")
+        chips = [root / f"pwmchip{chip}"] if chip else sorted(root.glob("pwmchip*"))
+        chips = [c for c in chips if c.exists() and int((c / "npwm").read_text()) > self.channel]
+        if not chips:
+            raise RuntimeError(f"No PWM chip with channel {self.channel} in {root}. Enable the PWM overlay for GPIO18 "
+                               "and set HYDROROVER_PWM_CHIP / HYDROROVER_PWM_CHANNEL.")
+        self.chip = chips[0]
+        self.pwm = self.chip / f"pwm{self.channel}"
+        if not self.pwm.exists():
+            (self.chip / "export").write_text(str(self.channel))
+            for _ in range(50):                        # udev needs a moment to create the files
+                if (self.pwm / "period").exists(): break
+                time.sleep(0.02)
+        (self.pwm / "period").write_text(str(self.PERIOD_NS))      # period first: duty may never exceed it
+        self.angle = None
+
+    def to(self, angle: float):
+        angle = max(0.0, min(180.0, angle))
+        us = self.MIN_US + (self.MAX_US - self.MIN_US) * angle / 180.0
+        (self.pwm / "duty_cycle").write_text(str(int(us * 1000)))
+        (self.pwm / "enable").write_text("1")
+        if angle != self.angle:
+            time.sleep(self.settle)                    # let it stop moving: vibration blurs the photo
+        self.angle = angle
+
+    def look(self, side: str):
+        self.to(self.angles[side])
+
+    def close(self):
+        """Back to centre, then stop the pulses so the servo doesn't buzz while the rover drives."""
+        try:
+            self.look("centre")
+        finally:
+            (self.pwm / "enable").write_text("0")
+
+    def __enter__(self): return self
+    def __exit__(self, *exc): self.close()
+
+
+def sides_for(value: str) -> list[str]:
+    v = value.strip().lower()
+    return ["left", "right"] if v == "both" else [v] if v in ("left", "right") else []
+
+
+def scan_stop(clf: "LettuceClassifier", cam: Camera, pan: PanServo | None, sides: str) -> list[tuple[str, datetime, Image.Image, Result]]:
+    """At one stop: for each side to check, turn the camera there, take a photo and classify it.
+    With pan=None (bench test without the servo) the camera does not move."""
+    shots = []
+    for side in sides_for(sides):
+        if pan: pan.look(side)
+        taken = datetime.now(timezone.utc)
+        img = cam.still()
+        shots.append((side, taken, img, clf.classify(img)))
+    return shots
+
+
+def payload(res: Result, plant: str, station: str, version: str, taken: datetime, side: str = "") -> dict:
     return {"plantId": plant, "station": station, "result": "Healthy" if res.healthy else "VisibleSymptoms",
             "confidence": round(res.confidence, 4), "condition": res.condition, "conditionName": res.name,
             "conditionGroup": res.group, "needsReview": res.needs_review, "modelVersion": version,
-            "top": res.top, "capturedAt": taken.isoformat(),
-            "notes": f"Inference {res.ms:.0f} ms on the rover"}
+            "top": res.top, "capturedAt": taken.isoformat(), "side": side,
+            "notes": (f"{side.capitalize()} side · " if side else "") + f"Inference {res.ms:.0f} ms on the rover"}
 
 
 def report(dashboard: str, img: Image.Image, data: dict, api_key: str = "") -> bool:
@@ -138,21 +236,44 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--image", type=Path); src.add_argument("--camera", action="store_true")
+    src.add_argument("--servo-test", action="store_true", help="turn the camera left, right and back to centre, then stop")
+    ap.add_argument("--sides", choices=["left", "right", "both"], help="with --camera: turn the servo to these sides and photograph each")
+    ap.add_argument("--no-servo", action="store_true", help="with --sides: don't move the servo (bench test)")
     ap.add_argument("--model-dir", type=Path, default=MODEL_DIR)
     ap.add_argument("--send", metavar="DASHBOARD_URL"); ap.add_argument("--plant", default="L-TEST"); ap.add_argument("--station", default="S00")
     ap.add_argument("--api-key", default=os.environ.get("HYDROROVER_API_KEY", ""))
     a = ap.parse_args()
 
+    if a.servo_test:
+        with PanServo() as pan:
+            print(f"servo on {pan.pwm}")
+            for side in ("left", "right", "centre"):
+                print(f"   {side}: {pan.angles[side]:.0f}°"); pan.look(side); time.sleep(1.0)
+        return 0
+
     clf = LettuceClassifier(a.model_dir)
-    taken = datetime.now(timezone.utc)
-    img = capture() if a.camera else Image.open(a.image)
-    res = clf.classify(img)
-    print(f"{res.name} ({res.group}) · {res.confidence:.1%}{' · NEEDS REVIEW' if res.needs_review else ''} · {res.ms:.0f} ms")
-    for t in res.top: print(f"   {t['condition']:<32} {t['confidence']:.1%}")
-    if a.send:
-        ok = report(a.send, img, payload(res, a.plant, a.station, clf.version, taken), a.api_key)
-        print("sent to the dashboard" if ok else f"no connection: saved to {QUEUE_DIR} for later")
-        if ok: print(f"also sent {flush(a.send, a.api_key)} queued result(s)")
+    if a.camera and a.sides:
+        with Camera() as cam:
+            if a.no_servo:
+                shots = scan_stop(clf, cam, None, a.sides)
+            else:
+                with PanServo() as pan:
+                    shots = scan_stop(clf, cam, pan, a.sides)
+    else:
+        img = capture() if a.camera else Image.open(a.image)
+        shots = [("", datetime.now(timezone.utc), img, clf.classify(img))]
+
+    sent_any = False
+    for side, taken, img, res in shots:
+        label = f"[{side}] " if side else ""
+        print(f"{label}{res.name} ({res.group}) · {res.confidence:.1%}{' · NEEDS REVIEW' if res.needs_review else ''} · {res.ms:.0f} ms")
+        for t in res.top: print(f"   {t['condition']:<32} {t['confidence']:.1%}")
+        if a.send:
+            ok = report(a.send, img, payload(res, a.plant, a.station, clf.version, taken, side), a.api_key)
+            sent_any |= ok
+            print("   sent to the dashboard" if ok else f"   no connection: saved to {QUEUE_DIR} for later")
+    if a.send and sent_any:
+        print(f"also sent {flush(a.send, a.api_key)} queued result(s)")
     return 0
 
 
