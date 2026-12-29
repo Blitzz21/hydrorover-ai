@@ -5,6 +5,9 @@ One Pi Camera V2 sits on an SG90 pan servo. At each stop the rover turns the cam
 
 Needs model files exported by ml/scripts/export_onnx.py in MODEL_DIR (default ~/hydrorover/model):
     hydrorover_lettuce.onnx, model.json
+Optional symptom detector from ml/scripts/train_detector.py (same folder): hydrorover_detector.onnx, detector.json.
+When present, it runs only on photos the classifier finds sick or is unsure about, and adds boxes around the
+sick spots. The classifier's answer stays the result for the plant.
 
 Try it on any computer with a photo:
     python hydrorover_ai.py --image leaf.jpg
@@ -97,6 +100,56 @@ class LettuceClassifier:
                       ms=(time.perf_counter() - t0) * 1000)
 
 
+@dataclass
+class Box:
+    label: str
+    confidence: float
+    x: float; y: float; w: float; h: float      # top-left corner and size, as fractions of the photo
+
+    def as_dict(self) -> dict:
+        return {"label": self.label, "confidence": round(self.confidence, 4),
+                "x": round(self.x, 4), "y": round(self.y, 4), "w": round(self.w, 4), "h": round(self.h, 4)}
+
+
+class SymptomDetector:
+    """RF-DETR Nano exported to ONNX: boxes around sick spots. Loaded only if detector.json exists."""
+
+    def __init__(self, model_dir: Path = MODEL_DIR, threads: int = 4):
+        import onnxruntime as ort
+        self.cfg = json.loads((model_dir / "detector.json").read_text(encoding="utf-8"))
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads = threads
+        self.session = ort.InferenceSession(str(model_dir / "hydrorover_detector.onnx"), opts, providers=["CPUExecutionProvider"])
+        self.input = self.session.get_inputs()[0].name
+        size = self.cfg["input"]["size"]
+        self.size = (size, size) if isinstance(size, int) else tuple(size)
+        self.mean = np.array(self.cfg["input"]["mean"], dtype=np.float32).reshape(3, 1, 1)
+        self.std = np.array(self.cfg["input"]["std"], dtype=np.float32).reshape(3, 1, 1)
+        self.classes = self.cfg["classes"]
+        self.threshold = float(self.cfg.get("threshold", 0.4))
+        self.version = "RF-DETR Nano"
+
+    @staticmethod
+    def load(model_dir: Path) -> "SymptomDetector | None":
+        return SymptomDetector(model_dir) if (model_dir / "detector.json").exists() else None
+
+    def detect(self, img: Image.Image) -> list[Box]:
+        img = ImageOps.exif_transpose(img).convert("RGB").resize((self.size[1], self.size[0]), Image.BILINEAR)
+        x = (np.asarray(img, dtype=np.float32).transpose(2, 0, 1) / 255.0 - self.mean) / self.std
+        out = {o.name: v for o, v in zip(self.session.get_outputs(), self.session.run(None, {self.input: x[None].astype(np.float32)}))}
+        dets, logits = out.get("dets", next(iter(out.values())))[0], out.get("labels", list(out.values())[-1])[0]
+        scores = 1.0 / (1.0 + np.exp(-logits))           # one sigmoid score per class
+        boxes = []
+        for (cx, cy, w, h), sc in zip(dets, scores):
+            k = int(np.argmax(sc)); conf = float(sc[k])
+            if conf < self.threshold or k >= len(self.classes):
+                continue
+            x0, y0 = max(0.0, float(cx - w / 2)), max(0.0, float(cy - h / 2))
+            boxes.append(Box(self.classes[k], conf, x0, y0, min(float(w), 1 - x0), min(float(h), 1 - y0)))
+        boxes.sort(key=lambda b: -b.confidence)
+        return boxes[:30]
+
+
 class Camera:
     """The Pi Camera Module V2 (IMX219) through Picamera2. Kept open for a whole stop so each photo is quick."""
     def __init__(self):
@@ -179,20 +232,32 @@ def sides_for(value: str) -> list[str]:
     return ["left", "right"] if v == "both" else [v] if v in ("left", "right") else []
 
 
-def scan_stop(clf: "LettuceClassifier", cam: Camera, pan: PanServo | None, sides: str) -> list[tuple[str, datetime, Image.Image, Result]]:
-    """At one stop: for each side to check, turn the camera there, take a photo and classify it.
+def check(clf: "LettuceClassifier", det: "SymptomDetector | None", img: Image.Image) -> tuple[Result, list[Box]]:
+    """Classify the photo; when it is not clearly healthy and a detector is installed, also box the sick spots."""
+    res = clf.classify(img)
+    boxes = det.detect(img) if det and not res.healthy else []
+    # The two models disagree (classifier: healthy, detector would not have run) or boxes found nothing on a sick
+    # photo: the classifier's answer stands, and an unsure result is already marked for review.
+    return res, boxes
+
+
+def scan_stop(clf: "LettuceClassifier", cam: Camera, pan: PanServo | None, sides: str,
+              det: "SymptomDetector | None" = None) -> list[tuple[str, datetime, Image.Image, Result, list[Box]]]:
+    """At one stop: for each side to check, turn the camera there, take a photo and check it.
     With pan=None (bench test without the servo) the camera does not move."""
     shots = []
     for side in sides_for(sides):
         if pan: pan.look(side)
         taken = datetime.now(timezone.utc)
         img = cam.still()
-        shots.append((side, taken, img, clf.classify(img)))
+        shots.append((side, taken, img, *check(clf, det, img)))
     return shots
 
 
-def payload(res: Result, plant: str, station: str, version: str, taken: datetime, side: str = "") -> dict:
+def payload(res: Result, plant: str, station: str, version: str, taken: datetime, side: str = "",
+            boxes: list[Box] | None = None) -> dict:
     return {"plantId": plant, "station": station, "result": "Healthy" if res.healthy else "VisibleSymptoms",
+            "boxes": [b.as_dict() for b in boxes or []],
             "confidence": round(res.confidence, 4), "condition": res.condition, "conditionName": res.name,
             "conditionGroup": res.group, "needsReview": res.needs_review, "modelVersion": version,
             "top": res.top, "capturedAt": taken.isoformat(), "side": side,
@@ -240,6 +305,7 @@ def main() -> int:
     ap.add_argument("--sides", choices=["left", "right", "both"], help="with --camera: turn the servo to these sides and photograph each")
     ap.add_argument("--no-servo", action="store_true", help="with --sides: don't move the servo (bench test)")
     ap.add_argument("--model-dir", type=Path, default=MODEL_DIR)
+    ap.add_argument("--no-detector", action="store_true", help="classify only, even if the symptom detector is installed")
     ap.add_argument("--send", metavar="DASHBOARD_URL"); ap.add_argument("--plant", default="L-TEST"); ap.add_argument("--station", default="S00")
     ap.add_argument("--api-key", default=os.environ.get("HYDROROVER_API_KEY", ""))
     a = ap.parse_args()
@@ -252,24 +318,27 @@ def main() -> int:
         return 0
 
     clf = LettuceClassifier(a.model_dir)
+    det = None if a.no_detector else SymptomDetector.load(a.model_dir)
+    version = clf.version + (f" + {det.version}" if det else "")
     if a.camera and a.sides:
         with Camera() as cam:
             if a.no_servo:
-                shots = scan_stop(clf, cam, None, a.sides)
+                shots = scan_stop(clf, cam, None, a.sides, det)
             else:
                 with PanServo() as pan:
-                    shots = scan_stop(clf, cam, pan, a.sides)
+                    shots = scan_stop(clf, cam, pan, a.sides, det)
     else:
         img = capture() if a.camera else Image.open(a.image)
-        shots = [("", datetime.now(timezone.utc), img, clf.classify(img))]
+        shots = [("", datetime.now(timezone.utc), img, *check(clf, det, img))]
 
     sent_any = False
-    for side, taken, img, res in shots:
+    for side, taken, img, res, boxes in shots:
         label = f"[{side}] " if side else ""
         print(f"{label}{res.name} ({res.group}) · {res.confidence:.1%}{' · NEEDS REVIEW' if res.needs_review else ''} · {res.ms:.0f} ms")
         for t in res.top: print(f"   {t['condition']:<32} {t['confidence']:.1%}")
+        for b in boxes: print(f"   box: {b.label:<28} {b.confidence:.0%}  at x {b.x:.2f} y {b.y:.2f} w {b.w:.2f} h {b.h:.2f}")
         if a.send:
-            ok = report(a.send, img, payload(res, a.plant, a.station, clf.version, taken, side), a.api_key)
+            ok = report(a.send, img, payload(res, a.plant, a.station, version, taken, side, boxes), a.api_key)
             sent_any |= ok
             print("   sent to the dashboard" if ok else f"   no connection: saved to {QUEUE_DIR} for later")
     if a.send and sent_any:

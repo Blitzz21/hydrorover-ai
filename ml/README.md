@@ -60,6 +60,11 @@ ml\.venv\Scripts\python ml\scripts\evaluate.py
 
 # 6. export for the rover
 ml\.venv\Scripts\python ml\scripts\export_onnx.py
+
+# 7. optional: symptom detector (boxes around sick spots), RF-DETR Nano, Apache 2.0
+ml\.venv\Scripts\pip install "rfdetr[train]"
+ml\.venv\Scripts\python ml\scripts\build_detection.py
+ml\.venv\Scripts\python ml\scripts\train_detector.py
 ```
 
 Keep the API key out of files and commits. Set it in the terminal as above.
@@ -78,7 +83,7 @@ The catalog's datasets label broad classes: healthy, bacterial, fungal, downy mi
 | Option | Fit for HydroRover |
 |---|---|
 | **Image classifier, transfer learning** ✅ | At each stop the camera points at one lettuce, so the question is "what does this plant show?". That is one label per photo, which is also how most source data is labelled. EfficientNet-B0 runs on the Pi 5's CPU with ONNX Runtime in a fraction of a second, and the rover waits several seconds per plant anyway. torchvision is BSD-licensed, so it is fine for a public release. |
-| YOLO object detection | Useful to **locate** several lesions or pests in one frame. It needs bounding-box labels for every class (only some sources have them), and Ultralytics YOLO is AGPL-3.0, which would force the whole public app to be open-source or need a paid licence. Worth a second stage later for pests (aphids, whiteflies) once box-labelled rover photos exist. |
+| Object detection (second stage) | Locates the sick spots so a person can see *where*. Added as an optional second model: **RF-DETR Nano** (Apache 2.0) trained on the two box-labelled sources, run only when the classifier finds symptoms or is unsure. Ultralytics YOLO was not used because it is AGPL-3.0. The classifier still decides the plant's result. |
 | Training a CNN from scratch | Needs far more images than exist for lettuce. Pretrained weights already know leaves, edges and colour patterns. |
 
 Results the model is unsure about are not forced into a class. Below the review threshold, the rover marks the result **needs review** and the dashboard asks a person to look at it. `evaluate.py` picks that threshold on the validation split, so that the results kept are about 90% correct.
@@ -91,11 +96,11 @@ Results the model is unsure about are not forced into a class. Below the review 
    python3 -m venv --system-site-packages ~/hydrorover/venv
    ~/hydrorover/venv/bin/pip install -r rover/ai/requirements-pi.txt
    ```
-2. Copy `HydroRover_AI_Dataset/training/export/hydrorover_lettuce.onnx` and `model.json` to `~/hydrorover/model/` on the Pi.
+2. Copy `HydroRover_AI_Dataset/training/export/hydrorover_lettuce.onnx` and `model.json` to `~/hydrorover/model/` on the Pi. For symptom boxes, also copy `hydrorover_detector.onnx` and `detector.json`.
 3. Test with a photo, then with the camera:
    ```bash
    ~/hydrorover/venv/bin/python rover/ai/hydrorover_ai.py --image leaf.jpg
-   ~/hydrorover/venv/bin/python rover/ai/hydrorover_ai.py --camera --send http://<dashboard>:5080 --plant L-A01-03 --station S03
+   ~/hydrorover/venv/bin/python rover/ai/hydrorover_ai.py --camera --send https://hydrorover-ai.vercel.app --plant L-A01-03 --station S03
    ```
 
 ## How it connects to the dashboard

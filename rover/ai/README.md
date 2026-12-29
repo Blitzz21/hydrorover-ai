@@ -4,8 +4,9 @@
 
 1. turns the camera (one Pi Camera V2 on an SG90 servo) to each side it must check: left, right or both
 2. waits for the camera to stop moving, then takes a photo
-3. classifies the lettuce with the exported model
-4. sends the photo and result to the dashboard
+3. classifies the lettuce with the exported model (healthy, a disease, or "needs review")
+4. if the plant is not clearly healthy and the symptom detector is installed, draws boxes around the sick spots
+5. sends the photo, the result and any boxes to the dashboard
 
 With no signal, it keeps the photos and results on the SD card and sends them later.
 
@@ -18,6 +19,7 @@ sudo apt install -y python3-picamera2
 python3 -m venv --system-site-packages ~/hydrorover/venv
 ~/hydrorover/venv/bin/pip install -r requirements-pi.txt
 mkdir -p ~/hydrorover/model     # copy hydrorover_lettuce.onnx and model.json here
+                                # optional: hydrorover_detector.onnx and detector.json (symptom boxes)
 ```
 
 Turn on hardware PWM for the servo on GPIO18: add this line to `/boot/firmware/config.txt`, then reboot. **[CONFIRM]** the overlay values on the real Pi 5 in `/boot/firmware/overlays/README`.

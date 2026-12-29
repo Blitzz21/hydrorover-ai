@@ -114,15 +114,17 @@ At each stop, the rover turns its one camera (on the SG90 servo) to each side it
 ```json
 { "plantId": "L-A01-03", "station": "S03", "result": "VisibleSymptoms",
   "confidence": 0.87, "condition": "downy_mildew", "conditionName": "Downy mildew", "conditionGroup": "fungal",
-  "needsReview": false, "modelVersion": "efficientnet_b0·f1 0.84",
+  "needsReview": false, "modelVersion": "efficientnet_b0·f1 0.84 + RF-DETR Nano",
   "top": [ { "condition": "downy_mildew", "confidence": 0.87 }, { "condition": "healthy", "confidence": 0.06 } ],
+  "boxes": [ { "label": "downy_mildew", "confidence": 0.81, "x": 0.31, "y": 0.22, "w": 0.18, "h": 0.15 } ],
   "capturedAt": "2026-12-18T02:11:30Z", "side": "left" }
 ```
 
 - `condition`, `conditionName` and `conditionGroup` come from the model's `model.json`.
-- `side` is `left` or `right` (relative to the driving direction): the side the camera was turned to. The current dashboard ignores it; the side is also written in `notes`.
+- `side` is `left` or `right` (relative to the driving direction): the side the camera was turned to. The dashboard shows it on each card.
+- `boxes` (optional) come from the symptom detector: where the sick spots are. `x`/`y` is the top-left corner and `w`/`h` the size, as fractions of the photo (0–1). Up to 50 are kept. The dashboard draws them on the photo; the classifier's `condition` stays the result for the plant.
 - `needsReview` is true when the confidence is below the model's `review_below` threshold. The dashboard then shows a **Needs review** badge and raises an alert.
-- The photo is stored in `datasets/raw/`, so the team can sort it on the Datasets page, and sorted rover photos feed the next training run.
+- The photo is stored in the farm's `raw/` photo folder, so the team can sort it on the Datasets page, and sorted rover photos feed the next training run.
 - With no signal, `hydrorover_ai.report()` keeps the photo and result on the SD card. `flush()` uploads them when the rover is back online, each with its original `capturedAt`.
 
 Also available:
