@@ -9,7 +9,7 @@ This repository holds **two tracks of work** that were built in parallel. Both a
 | Track | What it is | Where |
 |---|---|---|
 | **A. Rover prototype** (first commits) | Raspberry Pi FastAPI service, ESP32 firmware, serial protocol, JSON schemas, model research, test evidence | `services/`, `firmware/`, `shared/`, `scripts/`, `models/`, `docs/*.md` (lower-case names) |
-| **B. Dashboard, hardware plan and AI pipeline** (added later) | .NET 10 Blazor web dashboard, rover ↔ dashboard HTTP protocol, hardware assessment from the confirmed parts list, dataset/training pipeline, Pi inference script | `HydroRoverAI/`, `docs/ROVER-PROTOCOL.md`, `docs/HARDWARE-ASSESSMENT.md`, `ml/`, `rover/ai/`, `datasets/` |
+| **B. Dashboard, hardware plan and AI pipeline** (added later) | Next.js + Supabase online dashboard (and the earlier .NET 10 Blazor one), rover ↔ dashboard HTTP protocol, hardware assessment from the confirmed parts list, dataset/training pipeline, Pi inference script | `dashboard/`, `HydroRoverAI/`, `docs/ROVER-PROTOCOL.md`, `docs/HARDWARE-ASSESSMENT.md`, `ml/`, `rover/ai/`, `datasets/` |
 
 The team has now chosen between the two tracks on most points: see [Team decisions](#team-decisions).
 
@@ -42,7 +42,8 @@ hydrorover-ai/
 │
 │   ── Track B: dashboard, hardware plan, AI pipeline ──
 ├── HydroRoverAI.sln / .slnx      .NET solution
-├── HydroRoverAI/                 web dashboard (Blazor Server, SQLite)
+├── dashboard/                    online dashboard (Next.js + Supabase), one farm per account
+├── HydroRoverAI/                 earlier dashboard (Blazor Server, SQLite), kept as a reference
 ├── docs/
 │   ├── ROVER-PROTOCOL.md         how the rover talks to the dashboard (HTTP)
 │   └── HARDWARE-ASSESSMENT.md    controllers, wiring, power and pin maps from the confirmed parts list
@@ -72,7 +73,7 @@ How to run it: [docs/setup-guide.md](docs/setup-guide.md). For the reasoning beh
 
 .NET 10 Blazor Server with SQLite.
 
-> **The team chose Next.js for the dashboard.** This Blazor version stays as a working reference (features, pages and the rover API) until the Next.js dashboard replaces it.
+> **The team chose Next.js for the dashboard.** It is in [`dashboard/`](dashboard/README.md) (Next.js + Supabase, one farm per account). This Blazor version stays as a reference.
 
 **Pages:** Overview, Control (manual drive, mission start/stop), Location & setup (farm map and route), Detections, Datasets, History, Alerts and Settings. There are also login/register pages and a cover page.
 
@@ -170,7 +171,7 @@ Chosen by the team between Track A and Track B. Neither track has been tested on
 
 | Topic | Decision | Notes |
 |---|---|---|
-| **Dashboard** | **Next.js** | Not in this repo yet. The Blazor dashboard in `HydroRoverAI/` is the reference for its features and the rover API. |
+| **Dashboard** | **Next.js + Supabase** | In `dashboard/` ([setup](dashboard/README.md)). Each account gets its own farm. Hosted on Vercel. The Blazor dashboard in `HydroRoverAI/` stays as a reference. |
 | **AI model** | **Classifier** (EfficientNet-B0 → ONNX, `ml/` + `rover/ai/`) | One answer per plant photo, with a healthy class and a "needs review" threshold. Replaces the YOLO detection candidates. |
 | **Cameras** | **One Pi Camera V2 on an SG90 pan servo** | The parts list has one camera. The servo turns it left/right at each stop. Replaces the two fixed side cameras. |
 | **Rover ↔ dashboard link** | **Both** | The Pi keeps its FastAPI for local control and testing, and also pushes telemetry, AI results and offline backlog to the dashboard over HTTP ([ROVER-PROTOCOL.md](docs/ROVER-PROTOCOL.md)). |
@@ -196,9 +197,9 @@ Still to settle:
 
 1. Check the **[CONFIRM]** items on the real parts (HARDWARE-ASSESSMENT), then choose the microcontroller.
 2. Finish downloading the datasets and train the first real classifier.
-3. Build the Next.js dashboard (or add the existing one to this repo).
+3. Create the Supabase project and deploy `dashboard/` to Vercel ([steps](dashboard/README.md)).
 4. Wire and test the rover on a floor course. Only then connect it to the dashboard.
-5. Choose where the dashboard will be hosted and which database to use for a public release (SQLite now; PostgreSQL planned).
+5. Give the rover its farm key (dashboard → Settings → Rover key) and point it at the online dashboard.
 
 ## Rules for this repo
 

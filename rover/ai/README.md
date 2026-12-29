@@ -34,7 +34,7 @@ dtoverlay=pwm-2chan,pin=18,func=2
 
 # 2. Check both sides of one stop and send the results
 ~/hydrorover/venv/bin/python hydrorover_ai.py --camera --sides both \
-    --send http://<dashboard>:5080 --plant L-A01-03 --station S03
+    --send https://<your-site> --plant L-A01-03 --station S03
 
 # 3. One photo straight ahead (no servo)
 ~/hydrorover/venv/bin/python hydrorover_ai.py --camera
@@ -44,6 +44,8 @@ python hydrorover_ai.py --image leaf.jpg
 ```
 
 Add `--no-servo` to example 2 to test the camera without moving the servo.
+
+Sending needs the farm's rover key (dashboard → **Settings → Rover key**). Set it as an environment variable, never in a file in git: `export HYDROROVER_API_KEY=<key>` (or pass `--api-key`).
 
 ## Servo settings
 

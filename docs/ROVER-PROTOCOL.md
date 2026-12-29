@@ -1,6 +1,6 @@
 # Rover ↔ dashboard protocol
 
-The dashboard never makes up rover data. Everything it shows (battery, GPS, speed, sensors, mission progress) comes from the rover. When the rover stops reporting for 5 seconds, the dashboard shows it as **Offline** and blanks the readings.
+The dashboard never makes up rover data. Everything it shows (battery, GPS, speed, sensors, mission progress) comes from the rover. When the rover stops reporting for 10 seconds, the dashboard shows it as **Offline** and blanks the readings.
 
 The rover talks to the dashboard over plain HTTP + JSON, so any board with Wi-Fi works (Raspberry Pi, ESP32, Jetson …). It should also carry a SIM for mobile data, and it must keep working with no signal at all: see [section 4](#4-wi-fi-mobile-data-or-no-signal).
 
@@ -9,7 +9,9 @@ rover ── POST /api/rover/telemetry (about once a second) ──▶ dashboard
 rover ◀── reply: commands waiting for it ───────────────────  dashboard
 ```
 
-If an API key is set on the dashboard (`Api:Key`), every request needs the header `X-Api-Key: <key>`.
+Every request needs the header `X-Api-Key: <rover key>`. Each farm makes its own key in the dashboard under **Settings → Rover key**; the key tells the dashboard which farm the rover belongs to. Without a valid key the dashboard answers 401.
+
+Dashboard address: the online Next.js dashboard (`dashboard/`, hosted on Vercel), for example `https://<your-site>`. The older Blazor reference dashboard (`HydroRoverAI/`) uses `http://<pc>:5080` and the single `Api:Key` setting instead.
 
 ## 1. Send telemetry: `POST /api/rover/telemetry`
 
@@ -143,7 +145,7 @@ The rover must be useful in all three cases. It never needs the dashboard to fin
 
 - A 4G LTE modem with a SIM, for example a SIM7600 HAT for Raspberry Pi or a USB 4G dongle, and a data plan (prepaid is fine).
 - Let Linux pick the link: give Wi-Fi a lower route metric than the modem (NetworkManager: `ipv4.route-metric 100` on Wi-Fi, `700` on the modem). Wi-Fi is used whenever it is up; the modem takes over by itself when it isn't.
-- **The dashboard must have a public address** for mobile data to work. A rover on a SIM cannot reach a PC on the farm's own Wi-Fi. Host the dashboard online (a small cloud server) or expose this PC through a secure tunnel, and point the rover at that address with HTTPS and an API key.
+- **The dashboard must have a public address** for mobile data to work. A rover on a SIM cannot reach a PC on the farm's own Wi-Fi. The Next.js dashboard is hosted online for this reason; point the rover at its HTTPS address with the farm's rover key.
 
 ### Upload what was saved offline: `POST /api/rover/backlog`
 
@@ -172,10 +174,10 @@ Dashboard commands arrive up to about one telemetry interval late (longer on mob
 ## Minimal rover loop (Python, for reference)
 
 ```python
-import time, requests
+import os, time, requests
 
-DASHBOARD = "http://<dashboard-ip>:5080"
-HEADERS = {}                      # {"X-Api-Key": "..."} if a key is set
+DASHBOARD = "https://<your-site>"
+HEADERS = {"X-Api-Key": os.environ["HYDROROVER_API_KEY"]}   # the farm's rover key
 last_cmd = 0
 backlog = OfflineQueue("/home/pi/hydrorover/offline.db")   # ← save to the SD card while offline
 

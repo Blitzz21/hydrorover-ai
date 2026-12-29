@@ -9,11 +9,11 @@ Needs model files exported by ml/scripts/export_onnx.py in MODEL_DIR (default ~/
 Try it on any computer with a photo:
     python hydrorover_ai.py --image leaf.jpg
 Classify and send to the dashboard (photo + result, kept offline if there is no signal):
-    python hydrorover_ai.py --image leaf.jpg --send http://<dashboard>:5080 --plant L-A01-03 --station S03
+    python hydrorover_ai.py --image leaf.jpg --send https://<your-site> --plant L-A01-03 --station S03
 On the rover, take the photo with the Pi camera instead:
-    python hydrorover_ai.py --camera --send http://<dashboard>:5080 --plant L-A01-03 --station S03
+    python hydrorover_ai.py --camera --send https://<your-site> --plant L-A01-03 --station S03
 Check both sides of a stop (servo turns left, photo, turns right, photo, back to centre):
-    python hydrorover_ai.py --camera --sides both --send http://<dashboard>:5080 --plant L-A01-03 --station S03
+    python hydrorover_ai.py --camera --sides both --send https://<your-site> --plant L-A01-03 --station S03
 Test the servo alone (no camera, no model):
     python hydrorover_ai.py --servo-test
 
