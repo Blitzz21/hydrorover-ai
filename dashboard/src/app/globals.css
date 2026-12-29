@@ -1,0 +1,4 @@
+@import "tailwindcss";
+
+/* The dashboard's own look lives in styles/app.css, styles/hydro-v2.css and styles/hydro-farm.css
+   (carried over from the first dashboard). Tailwind supplies the utility classes used in the markup. */
