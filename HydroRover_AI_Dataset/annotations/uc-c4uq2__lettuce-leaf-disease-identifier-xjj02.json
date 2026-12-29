@@ -1,0 +1,1922 @@
+[
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114413_jpg.rf.140a6d05f78178fc8de83cee3e90420a.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114413_jpg.rf.6df4d773ea9f60c94b5b4152ed4d669c.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114421_jpg.rf.9818de0623b3b2fdd3722ec284680da8.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114421_jpg.rf.c45d70ede2119bec5ed7e0f7cf64e7bc.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114424_jpg.rf.0082c2adf57958d7f68f52a2d99a713f.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114424_jpg.rf.28a7f4a7f855800a31faa25dd2b55d1e.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114622_jpg.rf.00c990f7c6d5ac1f09e2a93f1f548a13.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114622_jpg.rf.d58365fb6e03bda242c867e3a0e5b589.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114627_jpg.rf.41ef520a9fe7982648d3fcd39ede0a83.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114627_jpg.rf.5b3f36d13cc6ed69d11e111cdc533d61.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114633_jpg.rf.61b51c69b916ba8bdeb3a7df7fd269da.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114633_jpg.rf.8f59313b304631d196c8348c3609e143.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114651_jpg.rf.53044064adce42c63119b91c27137af9.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114651_jpg.rf.786509d340142fbd6858aa79d2974220.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114657_jpg.rf.7b591b44a8f10b3e33634baf0a56fc5b.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114657_jpg.rf.da9f8f1a11aa054c28e617316aa8c889.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114701_jpg.rf.0729ea8354a2b2111371448713ad559d.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114701_jpg.rf.a990f71281e43228310000cc71766813.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114735_jpg.rf.1a44f329e2f464e24e0663ff6880cd89.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114735_jpg.rf.7a6ab9b10fc3333d7fc2fd0e680c520a.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114745_jpg.rf.aa658a6ee2e83dbc4f82197ab177c9a2.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114745_jpg.rf.d4a1cd9a39ed8890772ff0a907123caa.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114747_jpg.rf.10e5501a2d1798aa30ab61593f5fc908.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114747_jpg.rf.665653c6f5f65da05049162ae6bf4437.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114921_jpg.rf.517b63be2cff39b7d66afb9d950ee8ae.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_114921_jpg.rf.69ff9cbb51727bb306714b1194511a56.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115152_jpg.rf.6b8b0042ed57b7e051cfc7bb38fb4d81.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115152_jpg.rf.72eb284c02271d6c64c6e4c878550077.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115156_jpg.rf.0ff0cc7c258f3d3eb27bd18db8db62c0.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115156_jpg.rf.eba4e8463156a1baaff9481d23434a49.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115228_jpg.rf.69646addfb5b85bbb52995b91b274800.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115228_jpg.rf.88df8c9c1cd6c49513a24d2189eb3ab3.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115231_jpg.rf.c73944d6b26e99b2e526caa27f0b9ace.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115231_jpg.rf.fa027b9825cb25e6bf3998c7fcd7f574.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115235_jpg.rf.788f5ae964ae12ece6b59f9f7ea07a48.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115235_jpg.rf.a63e235f30c862340265aa19079a0c00.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115240_jpg.rf.32c681cf95958b1bfa025a6379ee5dd5.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115240_jpg.rf.493d3658e44781e9011a3876223d8324.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115311_jpg.rf.1ac0bf09870ce536b02b4708475a5e5f.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115311_jpg.rf.a7e00e4d979eb9196ae6882b0c05eb29.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115343_jpg.rf.2edfea2b47bf410d23f8440d175b3293.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115343_jpg.rf.d66624e62c8b8412ef1e1feb9cc568ad.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115346_jpg.rf.1ee3a35c14e2c260ef2097d997393166.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115346_jpg.rf.3a3af3b9dfc85649fa433ca69f581e61.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115640_jpg.rf.14650e25e9207e3185ae2e023a751032.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115640_jpg.rf.828db2bcf93afbd4eed728e0e6b4afaf.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115644_jpg.rf.10bbb4f0e148f24b22a4fab7293ee529.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115644_jpg.rf.4ee13be8e00e69bedbbc9cc5246edea0.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115811_jpg.rf.557317849807aff54d5aeeb17c538d3a.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115811_jpg.rf.5f68dac1d14af6dd5a7b80964f0fc892.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115836_jpg.rf.5f8c6547287cc8a4c0b2f05cf3d6c095.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115836_jpg.rf.6760549bf7e459d4c76f8ac46997678b.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115839_jpg.rf.85156a0ee827c3dec01ee4e9189364bf.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115839_jpg.rf.f8798756efb3998259d829ea9bee926b.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115929_jpg.rf.278f065f910b83b013d10012eaab299e.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115929_jpg.rf.b12f659c0520034e762627f2eaa7adb6.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115938_jpg.rf.7b25c900e7bb94b9a958cc77efaf30f6.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_115938_jpg.rf.eab5dd44f9ed5299112649b0ea0fbb46.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_120027_jpg.rf.87338a68399c091a9a9705c10175ebe0.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_120027_jpg.rf.ecb56c6b58982af860c12af0bd63952b.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_120037_jpg.rf.3e5198c1d30480b0c72d6200f9cf81d8.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_120037_jpg.rf.fdff52bb308379ee214d2666d639d7c0.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_120153_jpg.rf.95e8bf2af5ff89452e08b9895638749c.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_120153_jpg.rf.da92241c0fa34838c036bbfd72c74425.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_120242_jpg.rf.273d8a2df8da5a68defa40ced06401df.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_120242_jpg.rf.6f8048cac68060911c1279be91f3270c.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_120243_jpg.rf.956c4d53151235dc09c5fe60a8e207ca.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_120243_jpg.rf.e2bfc664cde728f62efe878fc893340c.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_120336_jpg.rf.39bb32c6af64528dd75c4532c1ea8edb.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_120336_jpg.rf.5357af80c90c48b7f59be5d587d8fbe8.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_120446_jpg.rf.74af219d6b239619fa8ad13627963f93.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_120446_jpg.rf.ced2660072791a2f76157e5b880e0028.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_120811_jpg.rf.0cdb70beab0e1c1ecb9d4d1e6fc66a30.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_120811_jpg.rf.5ec82d4d1556483a5a379d3327762b09.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_120921_jpg.rf.593411e0815eb4c17bdc8fc4fbada2fa.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_120921_jpg.rf.955ce0aadab9b40848c9908a3deb487d.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_122015_jpg.rf.3bc1743dc84e332b7fc9732a8d05dc91.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_122015_jpg.rf.86792a69132f8af3963fed44435c6e34.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_122021_jpg.rf.231104d84515c773ed33c3ef9e4f4216.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_122021_jpg.rf.7216aae741ae61416c1cca21c2866ca1.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_122543_jpg.rf.5d7935174307de324db5197e880f132e.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_122543_jpg.rf.b8a9d1d2891046a34d658e126eeeb890.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_122615_jpg.rf.7b8b87b7bb7ea6dfc265959ecba28cd7.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_122615_jpg.rf.f90ea2303823cbeec0bd9f60313985c2.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_122638_jpg.rf.48ae05d376b634b300663af931453ec7.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_122638_jpg.rf.f2bed4a09284cc7ad3e9bc40558e79d2.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_122924_jpg.rf.22a6b6ff868406d02c681afe537386f7.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_122924_jpg.rf.4b80132be46ac792d9e17e6d29d4f49a.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_122931_jpg.rf.eb8913e84c3c3d57e2c1fb073184a911.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_122931_jpg.rf.fef81dd6bb4f7a46eccb8939d585b988.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_122943_jpg.rf.c86607d36f27456ae604a18e4e131fa4.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_122943_jpg.rf.ccf00d191dd24f722a38fd9d1b408aac.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123010_jpg.rf.98ff52695a00c7e57b6ad7ef756c8a7b.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123010_jpg.rf.d7285ff40df3d3703478fb1d225f2aab.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123101_jpg.rf.38966ee783abeb8d605feae1fb4252de.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123101_jpg.rf.3d697dab961904de68f7c584998b2904.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123103_jpg.rf.24de7466f47edeeebc9e54b1a2ca47f2.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123103_jpg.rf.99c5c359b7745e6a3d002abfbc95d0df.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123105_jpg.rf.a788f40472f78a4093ecb210d6e6609f.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123105_jpg.rf.ab7c747352f0e7e74bf68a3d682e671c.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123157_jpg.rf.277e44526c81daa3ad5f1a36607cf9ce.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123157_jpg.rf.87cc739a0406abbd7ba7954e96690efd.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123202_jpg.rf.6e12355c3a77f69e3b4b5828fbaf68bd.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123202_jpg.rf.ca8a0573780f04693b379680692e6b2a.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123211_jpg.rf.2aae507e659f71b91b219f50ab06add5.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123211_jpg.rf.f59e8bfc40b90b4ae7a89b8b5a95ee5e.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123226_jpg.rf.9af4c751479af27c29a5361e807c4446.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123226_jpg.rf.dfbc9f4912883f45567e5891f2e8fe01.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123345_jpg.rf.6d67463eb50d6292d2fe96c124a950c4.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123345_jpg.rf.ba0448e5a6f6bac74508bb772d34117c.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123356_jpg.rf.8013eacdc931ba7285f203b275aa80bc.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123356_jpg.rf.bfabfe5f840cf495d47c90895a628cea.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123358_jpg.rf.75fd4233c7b941401c88b9f11459125e.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123358_jpg.rf.e6b10535e11874ffd27fd97678e4f42e.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123403_jpg.rf.5b0c4fb02efd1645abfb2542e641399e.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123403_jpg.rf.ab69fb80c33f61e39649a4155328ec16.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123410_jpg.rf.0561d4f35979f1f01dadfc337782c623.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123410_jpg.rf.d022db29b3a512e93867cd5b419272cd.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123440_jpg.rf.c2b9efa34b3d62e85f942e50ed3a42e7.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123440_jpg.rf.fd6e32e17764ab0411f5b36259df4abb.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123444_jpg.rf.4fddee5c93b9f3b88971566147f0d84f.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123444_jpg.rf.9f9cddaea74eccb80c0295ea5f321a33.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123537_jpg.rf.a0e957cad07e38a9b16a08b22a2d98a2.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123537_jpg.rf.fedc04f6f463d8123fdd8a7d21f432bd.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123905_jpg.rf.56cc07968b56f22acb4762145d960685.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123905_jpg.rf.addf295bb6ec5347cb3047a17c31ee8b.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123921_jpg.rf.829cb30adbafee3cc360a3255182e68e.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123921_jpg.rf.fbbd8c417b347c454638f1cd501bc264.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_1239241_jpg.rf.9e4170be7bbda3c0f6b485996b8d93e6.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_1239241_jpg.rf.f0adef52456ed48056377e3e945a1a9d.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123924_jpg.rf.0585b64982c68c3d3b3e9193bd218f65.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123924_jpg.rf.d5b2fffe521d7b5a34de721945fe7eb2.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_1239321_jpg.rf.f2a840e69bf01a391e56c257a3c33cd6.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_1239321_jpg.rf.f6e04755e8f9b887a6a73604539b964f.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123956_jpg.rf.1c1c52613cf2be74f234567f27b9ef5f.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_123956_jpg.rf.99e56680bd2acfc1e59b47444c26f789.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_124000_jpg.rf.8527fc124c1f4ce2b720dd7492662681.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_124000_jpg.rf.935ec437928be6049e1fdbed494ad887.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_124015_jpg.rf.92fa0ce42927f51fb466ca7c83cb1d0c.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_124015_jpg.rf.f45b7e36bfdc6ae30506844034f1f0b0.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_124021_jpg.rf.40ce3594769919c549289718a823055c.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_124021_jpg.rf.4b4070edce61d91ea5106cc293af5689.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_124035_jpg.rf.0ed4a9eadada263332d9f09662d06492.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_124035_jpg.rf.cad23e7b86a151a6b2a169f19920b598.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_124149_jpg.rf.c190a1c504ec486d6a537b249e0a7fe6.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/20230421_124149_jpg.rf.c8e2229fcde75094773de837519ba84f.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/IMG_20230421_114653_jpg.rf.530d924164bff573b130c4477c9f33a2.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/IMG_20230421_114653_jpg.rf.8331871306e74fe40b8f72cfe199b525.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/IMG_20230421_115028_jpg.rf.4d76265ba99fb5b335530adc55a9e7fe.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/IMG_20230421_115028_jpg.rf.bf5bebabf11e726cffd08dabf847a1fb.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/IMG_20230421_115037_jpg.rf.01528d75f8f43167780d767a51d8a9fb.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/IMG_20230421_115037_jpg.rf.95c6ac60dca0099c01bf9ab5e12cbd1c.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/IMG_20230421_115358_jpg.rf.4bd87011385239248f641c39c67d93f4.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/IMG_20230421_115358_jpg.rf.b17f0c7296a332ac9def0f3ae7e993f6.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/IMG_20230421_115501_jpg.rf.4e90bed00ebd69e19d29666536af8c22.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/IMG_20230421_115501_jpg.rf.582eb40fd626ef3629b883135cc4de1d.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/IMG_20230421_115504_jpg.rf.a73c8068195d8114cf7606e2430a45a2.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/IMG_20230421_115504_jpg.rf.d44eee93f29e4cf4e7ce1416c626add4.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/IMG_20230421_115508_jpg.rf.220d739c612b298601f19ea63328952c.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/D/IMG_20230421_115508_jpg.rf.aeaf806f1095361a8724b0883e406896.jpg",
+    "source_label": "D",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/20230421_115135_jpg.rf.1c5638d86af3c8c967dece66cddc41a9.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/20230421_115135_jpg.rf.3fce00534572fbbbc94bce39bc54dcd8.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/20230421_122934_jpg.rf.5ba15543bf418859e7f3dc55fa9d9f3e.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/20230421_122934_jpg.rf.d07320a5f3534462430f41bda130e084.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/20230421_123540_jpg.rf.79656507c603715aa7261aafb98e5489.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/20230421_123540_jpg.rf.edb9db18358a4941969adbbe62fc3bfb.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/20230421_124035_jpg.rf.8bc4f89b219314415d8a4d1292dc1392.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/20230421_124035_jpg.rf.e7e249e07fdb3585423ecc2f59ebcd66.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/20230421_124355_jpg.rf.10fe1b4b1b07a0ff92ef5ed05911fd48.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/20230421_124355_jpg.rf.ca425989f543bc6b885dc9d42c1b7adf.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/20230421_124404_jpg.rf.6dd818aa14aea038d9fab2f9490a688a.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/20230421_124404_jpg.rf.9e8581e300463e23a0302bc145361152.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/20230421_12442611_jpg.rf.5bef27a77bd3a0e03a7d422c29ce9acf.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/20230421_12442611_jpg.rf.769832e815078264aac19edf4410ed79.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/20230421_1244261_jpg.rf.3f869f63c75bc884cf278b4617d3e430.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/20230421_1244261_jpg.rf.56d4eb42217e50bded60e43176f4a3d7.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/20230421_124426_jpg.rf.146781421b265dff3873c571d4197369.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/20230421_124426_jpg.rf.6e22e89288c7417ff295a1e69632a6f5.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/20230421_124428_jpg.rf.022fafeed71d389e74c967c74331b874.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/20230421_124428_jpg.rf.f5cd56b07e7682dc9f164ab7f7e75b79.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114353_jpg.rf.7a9ed315b660f695d25db4314c7dc8db.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114353_jpg.rf.df64fce70eb6b58189a4cc1275be1a10.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114408_jpg.rf.9c74d7fa5b08f5901052c82c51a90b5d.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114408_jpg.rf.b690ee6493b3118360604a16fa95e27b.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114609_jpg.rf.160cd20e09df3619a9a25073edf5e3eb.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114609_jpg.rf.f149f26fac00dfa7403b8b1c17d543e4.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114613_jpg.rf.7457c29dbb219eeebb2851dab4ed1bbb.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114613_jpg.rf.883aa51f9f678936191da6a2c8a16d5f.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114616_jpg.rf.2abed948cd3937ddc1ae1c4fcab4b5fb.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114616_jpg.rf.2c20bebefb6abae47b299f3b9a62bdd4.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114619_jpg.rf.2e933f76a94cb59991d681109c6eb8b8.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114619_jpg.rf.fcf193482d343401aaacc057608484c3.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114622_jpg.rf.707c37b11bd936efccb1613cd1f38307.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114622_jpg.rf.f5f19584eae40c29238955d01f782e0c.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114638_jpg.rf.0eae831843ee5ac6540727198ec6da3f.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114638_jpg.rf.652261b94f08f522f9ec37c2fb70a5fa.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114641_jpg.rf.3633b2b910c8e920028d8a4dc4947c53.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114641_jpg.rf.a17fd4a5bc96eafca59aacc58588d52c.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114647_jpg.rf.4a5342052bec317e5eb1bb36de4c9941.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114647_jpg.rf.7ccef3c526395decfd8ae9bbce877d5a.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114701_jpg.rf.8a9fb243af59b4845e4002754882e2f7.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114701_jpg.rf.e33cee80ab9bdc0475f5cbc63e5ba148.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114703_jpg.rf.14169fffb8fbb9eca2e2205c05d140c7.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114703_jpg.rf.5acbcd42a254d03bff750a0ea87517e3.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114707_jpg.rf.a4c67173fa2d049bc11dc64cd8489bb8.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114707_jpg.rf.afa4ec8ffddc457c3938fe4f718f5c69.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114709_jpg.rf.af9c35f6e250305490c5b5c96c8a5e89.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114709_jpg.rf.f3daa956f766eb148712be423509daa5.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114728_jpg.rf.3e09254da4b206cba03a5baeaf949466.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114728_jpg.rf.e96deb552a12c1d0a61441a12cc8301c.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114733_jpg.rf.58b7c6d1e9e94546bccfb81b9c8d1ef3.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114733_jpg.rf.617c73b8167b4c84555d5fda3be665c4.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114737_jpg.rf.034ced9b37895e70495e02c256ecafb3.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114737_jpg.rf.db33c7a433b9197e1cc465b6d9d624e1.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114758_jpg.rf.383654d7dfdccab610e939913cbbde0b.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114758_jpg.rf.499cc961146bacf89ece469c182f5b16.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114921_jpg.rf.00d5270fb8bd2b08191c02449f81099b.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114921_jpg.rf.6e11bee68e99756c9fcb6130f3d023e2.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114947_jpg.rf.201149c385ab5d51d8c97d45bfba421e.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114947_jpg.rf.2e8d9205fd29d4104b1e66d23de1e57c.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114952_jpg.rf.adfee97420495fb108aa4747020895fe.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_114952_jpg.rf.df22cdf5bdc9a9ab95569a1b6c4b41c3.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115119_jpg.rf.1e73b1e9f35dbd44c3c490108e1f0b80.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115119_jpg.rf.4d76532f4ab2df0ec8fc23c43f36c260.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115131_jpg.rf.98e0984cf846a00ef6d85229b4abf6fc.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115131_jpg.rf.a054c78dc15037ab5addaff378cb4264.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115133_jpg.rf.9cee1d550cdc3f97f578985fdbf5c142.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115133_jpg.rf.b90fb0a1084945aeebe69dc89ba87623.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115136_jpg.rf.f6031dc9f04e5c7b622b803fb8a41f33.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115136_jpg.rf.fce08626f5be55b0c5b817fb33dcefb4.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115140_jpg.rf.bfc92445c49c1a44f20c153a0230c64a.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115140_jpg.rf.c6c7adcb7fd47f746bb42781f71f20d9.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115152_jpg.rf.b79a57c6f5c95d773fe5ec1dd2e25fa3.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115152_jpg.rf.ea1534a41da5a31b9b68d73395b62b5e.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115159_jpg.rf.1fb9bd48e071253505445ff3d7e17f6b.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115159_jpg.rf.944fb06ce9b88b1e235175ba2a6aed7d.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115216_jpg.rf.520db29e1355ab46b80eea0fac6975cf.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115216_jpg.rf.57f3c2bdffdba6c54006f4262ba0de3e.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115226_jpg.rf.501d3c2bb6f13c139e9ed54233bbdfb9.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115226_jpg.rf.56afa79c49b5699d5133aef7d3b03dd5.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115231_jpg.rf.3740b0543a3cf87cb4fc0fca3059ecfe.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115231_jpg.rf.4616583932207def7eab39d143403592.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115235_jpg.rf.0409de5a7acf6dc7bf2123b5a6a8ab1a.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115235_jpg.rf.9b09f8339843125070a1a1548458d0e5.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115241_jpg.rf.3ae163daf0e5cb9f9a33b9867f81f2ac.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115241_jpg.rf.cafb04a0c879266303d7699082819235.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115303_jpg.rf.4ee1e32d8f26e7aaadb1e56d1c7c7200.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115303_jpg.rf.c3f636635234b8831c732a949468a578.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115306_jpg.rf.1b79fa88e26e941479d402d2f47832da.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115306_jpg.rf.4c59fc42b1ea822b0c71c2983227f306.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115312_jpg.rf.aee2f23afc882fc7ac4dd53d568f3c6a.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115312_jpg.rf.bf55cef460a0b8127a3c1296661121db.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115317_jpg.rf.159f3d3a91ce2788bf362c21e5c4e6b9.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115317_jpg.rf.893e8167369f728e3764809462808e64.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115319_jpg.rf.4febefae5aaef7239008e9fedf6d20d4.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115319_jpg.rf.cdd187068bef51570a59d0cf8ed85ec2.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115322_jpg.rf.d02f20d37b7b326eca9d107b0b49e60d.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115322_jpg.rf.fc548b6c1088eb679f69e4d40c2a444d.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115324_jpg.rf.ca045dba3610c19eefc48bfd575edc90.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115324_jpg.rf.ef68c9fa6d757a4584983caa3ed659e8.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115327_jpg.rf.185870b54c5e2274e44e6dc56693d60e.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115327_jpg.rf.aa58d20acb267d6b247ff26fa300a5a9.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115333_jpg.rf.1ea1dec646a155c5c46d7f5364041d49.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115333_jpg.rf.89195bf5f86d970e64e9dc9496b4c5b4.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115337_Burst01_jpg.rf.605923dd6fa684a70b8634afc99204e6.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115337_Burst01_jpg.rf.d138bf88462e77947481ed62a0ca5e80.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115356_Burst01_jpg.rf.3b34df0b45d3d121da4d87d4f7cf5e96.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115356_Burst01_jpg.rf.43f951adf30f3b8c21779ce0bb245ec1.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115453_jpg.rf.47940cc16e8bf984690efe72f08f1b1f.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115453_jpg.rf.9ac239b7f2ee5c2590bd96fe1bfe9190.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115522_Burst01_jpg.rf.22269a7f9287b0bfe4bcc30879461f5a.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115522_Burst01_jpg.rf.de9e21b9957f788cad5bd0a93df1f3e9.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115532_jpg.rf.101ff565a43a1c0f7c244acc2043a72b.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115532_jpg.rf.127c27130d4c2b2363f1fcf397de1eff.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115558_Burst02_jpg.rf.01dca756bba5437be088d0b6d71933c8.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115558_Burst02_jpg.rf.c8ad1fe59f07aabe8685f65dddc90510.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115613_jpg.rf.578fbebf079f40ff940a8be4976caac3.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_115613_jpg.rf.e74a3b64508826025f480c2d47d395d9.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_120356_jpg.rf.1304e84748be45db19fe2429f34f98b1.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_120356_jpg.rf.95d88e81612887ee0c542ea08a129acf.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_120357_Burst01_jpg.rf.424a2a38230283ea571450acef74f7ab.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_120357_Burst01_jpg.rf.e555ce80590c6fc6129da55b85b91966.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_120400_jpg.rf.488d21d16a6a02f0b0f4b796743bb649.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_120400_jpg.rf.930dae8b41411e26facf668519dcb66a.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_120408_Burst01_jpg.rf.09c0c1ef2ba58aaddef9c74685a71a6a.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_120408_Burst01_jpg.rf.17e5be2e6ad18ad224ab6a09d6a62597.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_120413_jpg.rf.3cf57c830c4180ed83c0d86948769f03.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_120413_jpg.rf.d3c7c77d564c966e6a08b1747304f172.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_120416_Burst01_jpg.rf.1aefca0c42f8bb6a4d006fb49adc5559.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_120416_Burst01_jpg.rf.cdc5194c5ec28bb77034939fe4e8aff5.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_120417_jpg.rf.9331f5f92968fc6e298e1a4116dfcd9f.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_120417_jpg.rf.93634e8793a75b8369a56f6f225de5cd.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_120422_jpg.rf.51bc29dfe3ab14e56d1b34d7962148cd.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_120422_jpg.rf.b2617756b82f7e80f58d88134531e126.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_120435_jpg.rf.080a3e3c8510ecaae68d881796a86113.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_120435_jpg.rf.de95b7aca8f5c47d92dd43f887f5731e.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_120707_Burst01_jpg.rf.25bd1b078984e3a709a79d4ad2c7ede6.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_120707_Burst01_jpg.rf.d4a17943752c24896c18cadf446af3b1.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_120731_jpg.rf.28a883ce4ea891fb3f2fbda58ea7e227.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_120731_jpg.rf.e567ed9cd61a6fbfd97675223b1e28c4.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_120733_jpg.rf.d2537e1fd2a5846748dfd0587abedd25.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_120733_jpg.rf.d826c1d77868d342ad14f8a436057086.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_123232_Burst0111_jpg.rf.04d42fb8fd000af2fc6472b9a35cc96f.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_123232_Burst0111_jpg.rf.7b3185db0f37bd57f1f9a553041d9498.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_123232_Burst01_jpg.rf.121ce3c15ff36d5374d80bb09fdde095.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_123232_Burst01_jpg.rf.c86a4aab7b7c7f1eaf2e76e93c4440da.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_123404_Burst0111_jpg.rf.2a8a98b4a1770984af2ac464d4f1acec.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_123404_Burst0111_jpg.rf.ca3891726e5a0084551e102511a982b7.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_123404_Burst011_jpg.rf.9f21a0e68fb2db86e39ce35da4739bfe.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_123404_Burst011_jpg.rf.f265991271549a2d40dcfd0147d5a753.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_123412_Burst021_jpg.rf.a12a6e7aab44dda48d4528923bf0cd7a.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_123412_Burst021_jpg.rf.a80b6804b5f3628b7f8b7800a9b4670e.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_123422_Burst01_jpg.rf.cb04958a364918073062cfa3b7eafa8b.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_123422_Burst01_jpg.rf.e2cef9aa9914eba2e1ac1284f2012a84.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_1236341_jpg.rf.2227c6f3216d9138d321ccf3310beeac.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_1236341_jpg.rf.299882675888cdb80426f8fa89e5c55c.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_123634_jpg.rf.3de5f34b93fdcd99fb278052f51e275f.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_123634_jpg.rf.8872a75ecffac103bcc44f3cd0ab4b2f.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_123636_jpg.rf.a57d31cb1da0a69e73bfb373e6b41000.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  },
+  {
+    "source_file": "uc-c4uq2__lettuce-leaf-disease-identifier-xjj02/v2_folder/train/H/IMG_20230421_123636_jpg.rf.aeb92e5fa9f4e5d53f60b4737bd19319.jpg",
+    "source_label": "H",
+    "source_split": "train",
+    "bbox": ""
+  }
+]

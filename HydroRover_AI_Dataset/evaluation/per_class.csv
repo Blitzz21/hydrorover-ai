@@ -1,0 +1,10 @@
+class,precision,recall,f1,test_images
+bacterial_unspecified,0.967,0.921,0.943,126
+downy_mildew,0.906,0.853,0.879,34
+fungal_unspecified,0.918,0.947,0.932,94
+healthy,0.993,0.998,0.995,404
+powdery_mildew,0.714,0.833,0.769,18
+rhizoctonia_related,1.000,1.000,1.000,19
+septoria_leaf_spot,0.875,0.778,0.824,9
+viral_mosaic_like,0.909,0.909,0.909,22
+wilt_leaf_blight_unspecified,0.818,0.900,0.857,10
