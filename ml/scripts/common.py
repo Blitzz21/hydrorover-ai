@@ -64,9 +64,13 @@ class LabelMapper:
 
     def map(self, source_label: str) -> tuple[str, str]:
         """Returns (class or 'DROP', note). Unmatched labels go to unknown_needs_review."""
-        words = normalize_label(source_label).split()
+        norm = normalize_label(source_label)
+        words = norm.split()
         for r in self.rules:
-            if all(any(w.startswith(term) for w in words) for term in r["match"]):
+            if "exact" in r:                           # whole label must equal this, e.g. one-letter labels "H" / "D"
+                if norm == r["exact"]:
+                    return r["class"], r.get("note", "")
+            elif all(any(w.startswith(term) for w in words) for term in r["match"]):
                 return r["class"], r.get("note", "")
         return "unknown_needs_review", f"No rule matches source label {source_label!r}"
 

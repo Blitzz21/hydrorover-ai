@@ -10,6 +10,9 @@
 # Labels no rule matches go to unknown_needs_review and are NOT used for training.
 
 rules:
+  # One-letter labels (checked as the whole label, not as a word prefix)
+  - { exact: "h",                    class: healthy,                       note: "Source labels healthy plants 'H'" }
+  - { exact: "d",                    class: disease_unspecified,           note: "Source labels diseased plants 'D' without saying which disease" }
   - { match: [weed],                 class: DROP,                          note: "Not lettuce" }
   - { match: [background],           class: DROP,                          note: "Not lettuce" }
   - { match: [unlabeled],            class: unknown_needs_review,          note: "Source says unlabeled" }

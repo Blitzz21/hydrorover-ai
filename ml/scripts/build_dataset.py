@@ -236,20 +236,41 @@ def main() -> int:
     by_sha, by_stem = defaultdict(list), defaultdict(list)
     for i, it in enumerate(items):
         if it["row"]["sha256"]: by_sha[it["row"]["sha256"]].append(i)
-        if not it["bbox"] and len(it["stem"]) >= 6: by_stem[it["stem"]].append(i)
+        # only Roboflow's own augmented copies share a stem; other same-named files may be different photos
+        if not it["bbox"] and ".rf." in it["file"].name and len(it["stem"]) >= 6: by_stem[(it["src"], it["stem"])].append(i)
     for group in [*by_sha.values(), *by_stem.values()]:
         for j in group[1:]: uf.union(group[0], j)
-    for i, j in near_pairs([it["phash"] for it in items], DUP_HAMMING):
-        if bool(items[i]["bbox"]) == bool(items[j]["bbox"]): uf.union(i, j)
+    exact = defaultdict(list)
+    for i in range(len(items)): exact[uf.find(i)].append(i)
+
+    # Look-alikes: NOT chained (A~B and B~C must not merge A and C, or whole video sequences collapse into one photo).
+    # Each kept photo absorbs only the copies within DUP_HAMMING of itself.
+    def pref(i):
+        r = items[i]["row"]
+        return (r["source_split"] in ("valid", "test"), r["width"] * r["height"])
+    reps = sorted(exact, key=lambda root: max(pref(i) for i in exact[root]), reverse=True)
+    rep_hash = [items[max(exact[root], key=pref)]["phash"] for root in reps]
+    rep_box = [bool(items[exact[root][0]]["bbox"]) for root in reps]
+    neighbours = defaultdict(list)
+    for a, b in near_pairs(rep_hash, DUP_HAMMING):
+        if rep_box[a] == rep_box[b]:
+            neighbours[a].append(b); neighbours[b].append(a)
+    leader_of = {}
+    for a in range(len(reps)):                         # best copies first, so they become the leaders
+        if a in leader_of: continue
+        leader_of[a] = a
+        for b in neighbours[a]:
+            leader_of.setdefault(b, a)
     clusters = defaultdict(list)
-    for i in range(len(items)): clusters[uf.find(i)].append(i)
+    for a, root in enumerate(reps):
+        clusters[leader_of[a]].extend(exact[root])
 
     uniques: list[dict] = []
     conflicts = 0
     for members in clusters.values():
         classes = {items[i]["row"]["class"] for i in members}
         # keep the largest copy; prefer one from val/test (Roboflow augments only the train split)
-        keep = max(members, key=lambda i: (items[i]["row"]["source_split"] in ("valid", "test"), items[i]["row"]["width"] * items[i]["row"]["height"]))
+        keep = max(members, key=pref)
         k = items[keep]
         if len(classes) > 1:
             conflicts += 1
@@ -395,7 +416,7 @@ def write_reports(meta, rows, sources, group_of, name_of, mapper, log):
         f"2. Mapped source labels to HydroRover classes with ml/config/label_map.yaml. Unmatched labels go to unknown_needs_review and are never trained. Not-lettuce labels (weeds) are dropped.",
         "3. Opened and fully decoded every file (Pillow verify + load). Unreadable files are listed as corrupted.",
         "4. Applied EXIF orientation and converted to RGB.",
-        f"5. Removed duplicates: same file bytes (SHA-256), same perceptual hash (pHash, Hamming distance <= {DUP_HAMMING}), or the same original photo in a Roboflow export (augmented copies share the file-name part before '.rf.'). The largest copy is kept, preferring one from a source's val/test split, which Roboflow does not augment.",
+        f"5. Removed duplicates: same file bytes (SHA-256), same perceptual hash (pHash, Hamming distance <= {DUP_HAMMING}), or the same original photo in a Roboflow export (augmented copies share the file-name part before '.rf.'). Look-alikes are not chained: a photo only counts as a copy if it is within that distance of the kept photo itself, so frames of one video are not collapsed into a single image. The largest copy is kept, preferring one from a source's val/test split, which Roboflow does not augment.",
         "6. When copies of one photo had different labels, the photo was sent to unknown_needs_review instead of guessing.",
         f"7. Saved one JPEG per unique image (quality 95, shorter side reduced to {SHORT_SIDE} px, never enlarged) in processed/. Originals stay untouched in raw/.",
         f"8. Split 70 / 15 / 15 per class. Near-identical shots (pHash distance <= 7) are kept together in one split, so the test set never contains a near-copy of a training photo.",
