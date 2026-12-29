@@ -14,8 +14,8 @@ The dashboard starts **empty**. Data only appears when a real rover sends it.
 ## 1. Create the Supabase project
 
 1. Sign in at https://supabase.com and create a project (any region close to the farm).
-2. Open **SQL Editor → New query**, paste everything from
-   [`supabase/migrations/20261229000000_init.sql`](supabase/migrations/20261229000000_init.sql) and press **Run**.
+2. Open **SQL Editor → New query**, paste each file from [`supabase/migrations/`](supabase/migrations/) in order
+   (oldest first: `20261229000000_init.sql`, then `20261230000000_detection_boxes.sql`) and press **Run** for each.
    This makes the tables, the security rules, the private `rover-photos` bucket and the live-update feed.
    A new farm is created automatically for every new account.
 3. **Authentication → URL Configuration**

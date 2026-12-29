@@ -10,6 +10,7 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import * as Ui from "@/lib/ui";
 import type { Alert, Detection, DetectionResult, DiseaseCategory } from "@/lib/types";
 import { dayTime, fallbackPhoto, hhmm, mmss, useClock, usePhotoUrls } from "./_overview/shared";
+import { PhotoBoxes } from "@/components/PhotoBoxes";
 
 interface DailyCount { day: Date; total: number; symptoms: number }
 interface Stats {
@@ -227,8 +228,7 @@ export default function Overview() {
               <Link key={d.id} className="card-button" href={`/detections?id=${d.id}`}>
                 <article className="detection-card">
                   <div className="detection-img">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={photos[d.id] ?? fallbackPhoto(d)} alt={`Lettuce scan ${d.plant_id}`} loading="lazy" />
+                    <PhotoBoxes src={photos[d.id] ?? fallbackPhoto(d)} alt={`Lettuce scan ${d.plant_id}`} boxes={d.boxes} loading="lazy" />
                     {d.reviewed ? <span className="reviewed-chip">✓ Reviewed</span>
                       : d.needs_review ? <span className="reviewed-chip review-needed">Needs review</span> : null}
                   </div>

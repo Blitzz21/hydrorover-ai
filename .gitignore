@@ -64,3 +64,5 @@ HydroRover_AI_Dataset/physical_damage/
 HydroRover_AI_Dataset/unknown/
 HydroRover_AI_Dataset/training/
 HydroRover_AI_Dataset/export/
+HydroRover_AI_Dataset/detection/
+HydroRover_AI_Dataset/detection_training/

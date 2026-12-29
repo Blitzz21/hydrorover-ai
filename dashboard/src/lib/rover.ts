@@ -322,6 +322,7 @@ export interface DetectionInput {
   plantId?: string; station?: string; side?: string; result?: string; disease?: string; confidence?: number; imageUrl?: string; notes?: string;
   capturedAt?: string; condition?: string; conditionName?: string; conditionGroup?: string; needsReview?: boolean; modelVersion?: string;
   top?: { condition?: string; confidence?: number }[];
+  boxes?: { label?: string; confidence?: number; x?: number; y?: number; w?: number; h?: number }[];
 }
 
 const DISEASES: DiseaseCategory[] = ["None", "Tipburn", "DownyMildew", "BacterialLeafSpot", "NutrientDeficiency", "Unknown"];
@@ -333,6 +334,18 @@ export function validateDetection(d: DetectionInput) {
   if (!str(d.station)?.trim()) p.station = 'station is required, e.g. "S03".';
   if (!str(d.result)?.trim()) p.result = 'result is required: "Healthy" or "VisibleSymptoms".';
   return p;
+}
+
+/** Detector boxes: at most 50, label kept short, every number clamped into the photo. */
+function cleanBoxes(list: DetectionInput["boxes"]) {
+  if (!Array.isArray(list) || list.length === 0) return null;
+  const unit = (v: unknown) => Math.min(1, Math.max(0, num(v) ?? 0));
+  const out = list.slice(0, 50).map((b) => {
+    const x = unit(b?.x), y = unit(b?.y);
+    return { label: clip((str(b?.label) ?? "").trim().toLowerCase(), 60), confidence: unit(b?.confidence),
+             x, y, w: Math.min(unit(b?.w), 1 - x), h: Math.min(unit(b?.h), 1 - y) };
+  }).filter((b) => b.label && b.w > 0 && b.h > 0);
+  return out.length ? out : null;
 }
 
 export async function ingestDetection(farmId: string, d: DetectionInput, imagePath = "") {
@@ -362,6 +375,7 @@ export async function ingestDetection(farmId: string, d: DetectionInput, imagePa
     top: Array.isArray(d.top) && d.top.length
       ? d.top.slice(0, 5).map((x) => ({ condition: clip(str(x?.condition) ?? "", 60), confidence: Math.min(1, Math.max(0, num(x?.confidence) ?? 0)) }))
       : null,
+    boxes: cleanBoxes(d.boxes),
     image_path: imagePath,
     image_url: imagePath ? "" : clip((str(d.imageUrl) ?? "").trim(), 500),
     notes: clip(str(d.notes) ?? "", 1000),

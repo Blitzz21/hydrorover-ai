@@ -404,3 +404,4 @@ h1:focus,h1:focus-visible{outline:none}
 .phone-setup a{color:#86efac}
 .api-help .span-all{grid-column:1/-1}
 .api-help code{display:block;margin-top:4px;padding:8px 10px!important}
+.detail-photo{height:100%;min-height:430px}.detail-photo .detail-image{display:block}@media(max-width:700px){.detail-photo{min-height:190px;height:190px}}

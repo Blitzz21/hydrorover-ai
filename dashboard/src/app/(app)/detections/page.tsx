@@ -9,6 +9,7 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import type { Detection } from "@/lib/types";
 import * as Ui from "@/lib/ui";
 import { Pager, ilikeTerm } from "./Pager";
+import { PhotoBoxes, boxSummary, symptomBoxes } from "@/components/PhotoBoxes";
 
 const PAGE_SIZE = 24;
 
@@ -254,8 +255,7 @@ function DetectionsPage() {
             <button className="modal-close" onClick={close} aria-label="Close">×</button>
             {!selectedUrl.trim()
               ? <div className="detail-image no-image">No image provided</div>
-              : /* eslint-disable-next-line @next/next/no-img-element */
-              <img className="detail-image" src={selectedUrl} alt={`Plant ${selected.plant_id}`} />}
+              : <PhotoBoxes className="detail-photo" imgClassName="detail-image" src={selectedUrl} alt={`Plant ${selected.plant_id}`} boxes={selected.boxes} labels />}
             <div className="detail-content">
               <div className="eyebrow">DETECTION DETAIL · #{selected.id}</div>
               <h2>{selected.plant_id} <span className={`result-pill ${selected.result === "Healthy" ? "healthy" : "sick"}`}>{Ui.resultText(selected.result)}</span></h2>
@@ -269,6 +269,12 @@ function DetectionsPage() {
                 <>
                   <h4>AI&apos;s best guesses</h4>
                   {top.map((g, i) => <div key={`${g.condition}-${i}`}>{g.condition.replace(/_/g, " ")} <ConfidenceBar value={g.confidence} /></div>)}
+                </>
+              )}
+              {symptomBoxes(selected.boxes).length > 0 && (
+                <>
+                  <h4>Spots the detector marked</h4>
+                  <p className="muted">{boxSummary(selected.boxes)}. Boxes show where; the classification above is the answer for the plant.</p>
                 </>
               )}
               <h4>Model confidence</h4>

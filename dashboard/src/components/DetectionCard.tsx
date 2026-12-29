@@ -2,6 +2,7 @@
 import { supabaseBrowser } from "@/lib/supabase/client";
 import type { Detection } from "@/lib/types";
 import * as Ui from "@/lib/ui";
+import { PhotoBoxes } from "@/components/PhotoBoxes";
 
 /** Default picture when a detection has no photo (same as the first dashboard). */
 export const placeholderImage = (d: Pick<Detection, "result">) =>
@@ -43,8 +44,7 @@ export function DetectionCard({ item, imageUrl }: { item: Detection; imageUrl?: 
       <div className="detection-img">
         {!src?.trim()
           ? <div className="no-image">No image</div>
-          : /* eslint-disable-next-line @next/next/no-img-element */
-          <img src={src} alt={`Lettuce scan ${item.plant_id}`} loading="lazy" />}
+          : <PhotoBoxes src={src} alt={`Lettuce scan ${item.plant_id}`} boxes={item.boxes} loading="lazy" />}
         {item.reviewed
           ? <span className="reviewed-chip">✓ Reviewed</span>
           : item.needs_review ? <span className="reviewed-chip review-needed">Needs review</span> : null}

@@ -17,6 +17,9 @@ export interface Profile {
 }
 
 export interface GeoPoint { lat: number; lng: number }
+/** One box from the symptom detector: label, confidence and top-left x/y + width/height as fractions of the photo. */
+export interface DetectionBox { label: string; confidence: number; x: number; y: number; w: number; h: number }
+
 /** A lettuce stop pinned on the rover's loop. side is relative to the driving direction. */
 export interface PlanStop { n: number; lat: number; lng: number; side: Side; alongM: number }
 
@@ -106,6 +109,8 @@ export interface Detection {
   needs_review: boolean;
   model_version: string;
   top: { condition: string; confidence: number }[] | null;
+  /** Symptom detector boxes (RF-DETR), normalised 0..1; null when the detector did not run. */
+  boxes: DetectionBox[] | null;
   image_path: string;
   image_url: string;
   notes: string;
