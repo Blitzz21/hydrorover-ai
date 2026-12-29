@@ -11,7 +11,7 @@ This repository holds **two tracks of work** that were built in parallel. Both a
 | **A. Rover prototype** (first commits) | Raspberry Pi FastAPI service, ESP32 firmware, serial protocol, JSON schemas, model research, test evidence | `services/`, `firmware/`, `shared/`, `scripts/`, `models/`, `docs/*.md` (lower-case names) |
 | **B. Dashboard, hardware plan and AI pipeline** (added later) | .NET 10 Blazor web dashboard, rover ↔ dashboard HTTP protocol, hardware assessment from the confirmed parts list, dataset/training pipeline, Pi inference script | `HydroRoverAI/`, `docs/ROVER-PROTOCOL.md`, `docs/HARDWARE-ASSESSMENT.md`, `ml/`, `rover/ai/`, `datasets/` |
 
-Section [Where the two tracks differ](#where-the-two-tracks-differ) lists the points the team still needs to decide.
+The team has now chosen between the two tracks on most points: see [Team decisions](#team-decisions).
 
 ---
 
@@ -71,6 +71,8 @@ How to run it: [docs/setup-guide.md](docs/setup-guide.md). For the reasoning beh
 ### 1. Web dashboard (`HydroRoverAI/`)
 
 .NET 10 Blazor Server with SQLite.
+
+> **The team chose Next.js for the dashboard.** This Blazor version stays as a working reference (features, pages and the rover API) until the Next.js dashboard replaces it.
 
 **Pages:** Overview, Control (manual drive, mission start/stop), Location & setup (farm map and route), Detections, Datasets, History, Alerts and Settings. There are also login/register pages and a cover page.
 
@@ -148,33 +150,39 @@ It includes wiring, power budget, pin maps and the open **[CONFIRM]** items the 
 PlantVillage is excluded because it has no lettuce. See [ml/README.md](ml/README.md).
 
 **`rover/ai/` runs on the Pi 5:**
-- Takes a photo with the Pi camera.
-- Classifies it with ONNX Runtime.
+- At each stop, turns the camera (on the SG90 servo) to each side to check, waits for it to settle and takes a photo.
+- Classifies each photo with ONNX Runtime.
 - Sends photo + result to `/api/detections/upload`.
 - With no signal, it queues results on the Pi and sends them later.
 
 See [rover/ai/README.md](rover/ai/README.md).
 
 **Status:**
-- The pipeline code is written but **has not been trained yet**: downloading the datasets needs a Roboflow API key.
-- Set the key as the environment variable `ROBOFLOW_API_KEY`. Never commit it.
+- The pipeline was tested end to end on throwaway test images. The real lettuce datasets are being downloaded; the first real model has **not been trained yet**.
+- The Roboflow key goes in the environment variable `ROBOFLOW_API_KEY`. Never commit it.
 - Dataset images, model weights and the Python environment are git-ignored. They are rebuilt by the scripts.
 
 ---
 
-## Where the two tracks differ
+## Team decisions
 
-These need a team decision. Neither track has been tested on hardware, so both stay in the repo until then.
+Chosen by the team between Track A and Track B. Neither track has been tested on hardware yet.
 
-| Topic | Track A (prototype) | Track B (dashboard / assessment) | Notes |
+| Topic | Decision | Notes |
+|---|---|---|
+| **Dashboard** | **Next.js** | Not in this repo yet. The Blazor dashboard in `HydroRoverAI/` is the reference for its features and the rover API. |
+| **AI model** | **Classifier** (EfficientNet-B0 → ONNX, `ml/` + `rover/ai/`) | One answer per plant photo, with a healthy class and a "needs review" threshold. Replaces the YOLO detection candidates. |
+| **Cameras** | **One Pi Camera V2 on an SG90 pan servo** | The parts list has one camera. The servo turns it left/right at each stop. Replaces the two fixed side cameras. |
+| **Rover ↔ dashboard link** | **Both** | The Pi keeps its FastAPI for local control and testing, and also pushes telemetry, AI results and offline backlog to the dashboard over HTTP ([ROVER-PROTOCOL.md](docs/ROVER-PROTOCOL.md)). |
+| **License** | **None** | All rights reserved: the code is visible but may not be reused without the team's permission. |
+| **Microcontroller** | **Not decided yet**: ESP32 or Arduino Uno | Only the Uno is confirmed on the parts list. No microcontroller code will be written until this is decided. |
+
+Still to settle:
+
+| Topic | Track A (prototype) | Track B | Notes |
 |---|---|---|---|
-| **Dashboard** | "Existing Next.js dashboard" (not in this repo) talking to the Pi's FastAPI | .NET Blazor dashboard in `HydroRoverAI/` | Track B's dashboard is here and runnable. |
-| **Real-time controller** | ESP32 | Arduino Uno R3 (ESP32-S3 not confirmed available) | Based on the confirmed parts list in HARDWARE-ASSESSMENT. |
-| **Cameras** | Two fixed side cameras (left/right) | One Pi Camera V2 on an SG90 pan servo, turning left/right | Only one Pi camera is confirmed. |
-| **Rover ↔ dashboard link** | Dashboard calls the Pi's authenticated FastAPI (local network / secured relay) | Rover pushes HTTP telemetry to the dashboard and picks up commands from the reply; works over Wi-Fi or mobile data, with offline backlog | The two can coexist: the Pi service could also post to the dashboard. |
-| **Pi ↔ microcontroller** | USB serial NDJSON with sequence numbers, deadlines and heartbeat ([serial-protocol.md](docs/serial-protocol.md)) | USB serial link to the Uno (outlined in HARDWARE-ASSESSMENT) | Track A's protocol is more complete and could be reused with the Uno. |
-| **AI model** | Object detection (YOLO candidates, research checkpoint without a healthy class) | Per-plant image classifier (EfficientNet-B0 → ONNX), trained on mapped public datasets | The classifier has a healthy class and a "needs review" threshold. EfficientNet (BSD) avoids Ultralytics' AGPL licence. |
-| **Drive** | 4WD mentioned in the thesis | 2-wheel differential drive + caster (what the chassis actually is) | |
+| **Pi ↔ microcontroller** | USB serial NDJSON with sequence numbers, deadlines and heartbeat ([serial-protocol.md](docs/serial-protocol.md)) | USB serial link to the Uno (outlined in HARDWARE-ASSESSMENT) | Track A's protocol is more complete and could be reused with either board. |
+| **Drive** | 4WD mentioned in the thesis | 2-wheel differential drive + caster (what the chassis actually is) | The thesis should match the real chassis. |
 
 **Shared rules both tracks agree on:**
 - A missing or uncertain result is never "healthy".
@@ -186,10 +194,11 @@ These need a team decision. Neither track has been tested on hardware, so both s
 
 ## What's next
 
-1. Check the **[CONFIRM]** items on the real parts (HARDWARE-ASSESSMENT), then choose the controller and camera setup.
-2. Get a Roboflow API key, then download the datasets and train the first model.
-3. Wire and test the rover on a floor course. Only then connect it to the dashboard.
-4. Choose where the dashboard will be hosted and which database to use for a public release (SQLite now; PostgreSQL planned).
+1. Check the **[CONFIRM]** items on the real parts (HARDWARE-ASSESSMENT), then choose the microcontroller.
+2. Finish downloading the datasets and train the first real classifier.
+3. Build the Next.js dashboard (or add the existing one to this repo).
+4. Wire and test the rover on a floor course. Only then connect it to the dashboard.
+5. Choose where the dashboard will be hosted and which database to use for a public release (SQLite now; PostgreSQL planned).
 
 ## Rules for this repo
 
