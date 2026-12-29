@@ -154,13 +154,15 @@ PlantVillage is excluded because it has no lettuce. See [ml/README.md](ml/README
 **`rover/ai/` runs on the Pi 5:**
 - At each stop, turns the camera (on the SG90 servo) to each side to check, waits for it to settle and takes a photo.
 - Classifies each photo with ONNX Runtime.
-- Sends photo + result to `/api/detections/upload`.
+- If the plant is not clearly healthy, the RF-DETR Nano symptom detector draws boxes around the sick spots.
+- Sends photo + result + boxes to `/api/detections/upload`.
 - With no signal, it queues results on the Pi and sends them later.
 
 See [rover/ai/README.md](rover/ai/README.md).
 
 **Status:**
-- The pipeline was tested end to end on throwaway test images. The real lettuce datasets are being downloaded; the first real model has **not been trained yet**.
+- The classifier is trained: 96.1% accuracy and 0.901 macro-F1 on 736 test photos it never saw ([report](HydroRover_AI_Dataset/evaluation/report.md)). Those photos come from public datasets, so expect lower accuracy on the rover's own camera.
+- The symptom detector (RF-DETR Nano) is being trained on 613 box-labelled photos ([dataset](HydroRover_AI_Dataset/documentation/detection_dataset.md)).
 - The Roboflow key goes in the environment variable `ROBOFLOW_API_KEY`. Never commit it.
 - Dataset images, model weights and the Python environment are git-ignored. They are rebuilt by the scripts.
 
@@ -173,7 +175,7 @@ Chosen by the team between Track A and Track B. Neither track has been tested on
 | Topic | Decision | Notes |
 |---|---|---|
 | **Dashboard** | **Next.js + Supabase** | In `dashboard/` ([setup](dashboard/README.md)). Each account gets its own farm. Hosted on Vercel. The Blazor dashboard in `HydroRoverAI/` stays as a reference. |
-| **AI model** | **Classifier** (EfficientNet-B0 → ONNX, `ml/` + `rover/ai/`) | One answer per plant photo, with a healthy class and a "needs review" threshold. Replaces the YOLO detection candidates. |
+| **AI model** | **Classifier** (EfficientNet-B0 → ONNX, `ml/` + `rover/ai/`) | One answer per plant photo, with a healthy class and a "needs review" threshold. Replaces the YOLO detection candidates. A second model, **RF-DETR Nano** (Apache 2.0), draws boxes around the sick spots when the classifier finds a problem. |
 | **Cameras** | **One Pi Camera V2 on an SG90 pan servo** | The parts list has one camera. The servo turns it left/right at each stop. Replaces the two fixed side cameras. |
 | **Rover ↔ dashboard link** | **Both** | The Pi keeps its FastAPI for local control and testing, and also pushes telemetry, AI results and offline backlog to the dashboard over HTTP ([ROVER-PROTOCOL.md](docs/ROVER-PROTOCOL.md)). |
 | **License** | **None** | All rights reserved: the code is visible but may not be reused without the team's permission. |
