@@ -13,7 +13,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [error, setError] = useState(q.get("error") === "confirm" ? "That confirmation link is invalid or has expired. Log in or create the account again." : "");
+  const [error, setError] = useState(q.get("error") === "confirm" ? "That confirmation link has expired or was already used. Links work for 5 minutes. If you confirmed already, just log in; if not, register again with the same email for a new link." : "");
   const [busy, setBusy] = useState(false);
 
   async function submit(e: FormEvent) {

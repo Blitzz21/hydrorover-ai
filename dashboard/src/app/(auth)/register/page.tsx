@@ -43,7 +43,7 @@ export default function RegisterPage() {
         <div className="auth-head">
           <span className="auth-icon"><Icon name="mail" size={26} /></span>
           <h1>Check your email</h1>
-          <p>We sent a confirmation link to <b>{sent}</b>. Open it to finish creating your account.</p>
+          <p>We sent a confirmation link to <b>{sent}</b>. Open it within 5 minutes to finish creating your account.</p>
         </div>
         <p className="auth-switch">Already confirmed? <Link href="/login">Log in</Link></p>
       </>

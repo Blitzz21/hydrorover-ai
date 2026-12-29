@@ -11,8 +11,15 @@ export async function GET(req: Request) {
   const code = url.searchParams.get("code");
   const next = safeReturn(url.searchParams.get("next"));
   const sb = await supabaseServer();
-  const { error } = tokenHash && type
-    ? await sb.auth.verifyOtp({ type, token_hash: tokenHash })
-    : code ? await sb.auth.exchangeCodeForSession(code) : { error: new Error("missing token") };
-  return NextResponse.redirect(new URL(error ? "/login?error=confirm" : next, url.origin));
+  if (tokenHash && type) {
+    const { error } = await sb.auth.verifyOtp({ type, token_hash: tokenHash });
+    return NextResponse.redirect(new URL(error ? "/login?error=confirm" : next, url.origin));
+  }
+  if (code) {
+    // Supabase only sends a code after it has confirmed the email. Signing in with it fails when the link opens in
+    // another browser or app than the one used to register; the email is still confirmed, so ask for a normal log-in.
+    const { error } = await sb.auth.exchangeCodeForSession(code);
+    return NextResponse.redirect(new URL(error ? "/login?confirmed=1" : next, url.origin));
+  }
+  return NextResponse.redirect(new URL("/login?error=confirm", url.origin));
 }
