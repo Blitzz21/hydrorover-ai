@@ -1,6 +1,6 @@
 # USB serial protocol v1
 
-115200 baud, UTF-8 JSON, one object per newline. ESP32 command payload limit: 1024 bytes excluding newline. Oversized input is discarded through the next newline. Pi rejects telemetry over 2048 bytes. USB is a trusted local hardware interface; replay defenses do not authenticate a person. Protect physical/OS serial access.
+115200 baud, UTF-8 JSON, one object per newline. Command payload limit: 1024 bytes on the ESP32, 400 bytes on the Arduino Uno (the schema's longest command is 394), excluding newline. Oversized input is discarded through the next newline. Pi rejects telemetry over 2048 bytes. USB is a trusted local hardware interface; replay defenses do not authenticate a person. Protect physical/OS serial access.
 
 `shared/schemas/command.schema.json` specifies the complete wire command. Send every field, including defaults. The Python model supplies defaults before serializing; the firmware parser requires the canonical complete object and rejects unexpected fields, invalid identifiers, negative/range-invalid numbers and nested payloads. No blocking camera or inference call occurs in the ESP32 loop.
 
@@ -48,3 +48,7 @@ Internal transitions: LINE_FOLLOWING → STATION_REACHED when a debounced expect
 Invalid/stale obstacle readings, communication loss, late control ticks and emergency-stop input override movement. Emergency stop remains latched even after its input clears; ordinary STOP/START/CONTINUE commands cannot reset it. A physical stop circuit must cut drive independently of firmware. The task watchdog resets a stalled ESP32 loop; safe electrical outputs during reset still require the actual driver's enable pull-down and wiring.
 
 Firmware telemetry additionally reports line calibration, normalized line error (nullable), marker ID, obstacle validity/distance (nullable), stop input and normalized motor outputs. These are not calibrated physical speed or stopping-distance measurements. Pi exposes the latest snapshot and GNSS fix through `GET /telemetry`. STOP/PAUSE are prioritized over ordinary queued Pi commands; the currently in-flight command still has its bounded acknowledgment interval.
+
+## Arduino Uno build
+
+The team chose the Arduino Uno. [`firmware/uno`](../firmware/uno/README.md) implements this protocol with these differences: it remembers the last 8 commands for retries (not 32), acknowledgements carry the core fields only (status events carry the sensors), `OBSTACLE_STOP` can be left with `RESUME_MISSION` once the path has been clear for 1 s, stop markers are counted tape strips, and status events add `line_mask`, `obstacle_left_m`, `obstacle_right_m` and `battery_v`.

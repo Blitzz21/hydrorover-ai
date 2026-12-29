@@ -8,7 +8,7 @@ This repository holds **two tracks of work** that were built in parallel. Both a
 
 | Track | What it is | Where |
 |---|---|---|
-| **A. Rover prototype** (first commits) | Raspberry Pi FastAPI service, ESP32 firmware, serial protocol, JSON schemas, model research, test evidence | `services/`, `firmware/`, `shared/`, `scripts/`, `models/`, `docs/*.md` (lower-case names) |
+| **A. Rover prototype** (first commits) | Raspberry Pi FastAPI service, ESP32 firmware (now a reference; the Uno was chosen), serial protocol, JSON schemas, model research, test evidence | `services/`, `firmware/`, `shared/`, `scripts/`, `models/`, `docs/*.md` (lower-case names) |
 | **B. Dashboard, hardware plan and AI pipeline** (added later) | Next.js + Supabase online dashboard (and the earlier .NET 10 Blazor one), rover ↔ dashboard HTTP protocol, hardware assessment from the confirmed parts list, dataset/training pipeline, Pi inference script | `dashboard/`, `HydroRoverAI/`, `docs/ROVER-PROTOCOL.md`, `docs/HARDWARE-ASSESSMENT.md`, `ml/`, `rover/ai/`, `datasets/` |
 
 The team has now chosen between the two tracks on most points: see [Team decisions](#team-decisions).
@@ -23,7 +23,8 @@ hydrorover-ai/
 │
 │   ── Track A: rover prototype ──
 ├── services/rover-api/           Pi mission coordinator (Python, FastAPI): cameras, AI adapter, GPS, missions, serial link
-├── firmware/esp32/               ESP32 state machine (C++, PlatformIO) with native safety tests
+├── firmware/uno/                 Arduino Uno firmware (the chosen board): motors, line following, stops, safety
+├── firmware/esp32/               ESP32 state machine (C++, PlatformIO) with native safety tests, kept as a reference
 ├── shared/                       JSON schemas (command, scan record, station event) + openapi.json
 ├── scripts/                      evaluation, contract export, smoke mission, packaging
 ├── models/manifest.json          pinned research model artifact (weights are not committed)
@@ -176,13 +177,13 @@ Chosen by the team between Track A and Track B. Neither track has been tested on
 | **Cameras** | **One Pi Camera V2 on an SG90 pan servo** | The parts list has one camera. The servo turns it left/right at each stop. Replaces the two fixed side cameras. |
 | **Rover ↔ dashboard link** | **Both** | The Pi keeps its FastAPI for local control and testing, and also pushes telemetry, AI results and offline backlog to the dashboard over HTTP ([ROVER-PROTOCOL.md](docs/ROVER-PROTOCOL.md)). |
 | **License** | **None** | All rights reserved: the code is visible but may not be reused without the team's permission. |
-| **Microcontroller** | **Not decided yet**: ESP32 or Arduino Uno | Only the Uno is confirmed on the parts list. No microcontroller code will be written until this is decided. |
+| **Microcontroller** | **Arduino Uno R3** | Firmware in [`firmware/uno/`](firmware/uno/README.md): motors, line following, stop markers, obstacle and E-stop safety. The ESP32 build stays as a reference. |
+| **Pi ↔ microcontroller** | **Track A's USB serial protocol** ([serial-protocol.md](docs/serial-protocol.md)) | The Uno speaks the same protocol as the ESP32 build, so the Pi's rover API drives it unchanged. |
 
 Still to settle:
 
 | Topic | Track A (prototype) | Track B | Notes |
 |---|---|---|---|
-| **Pi ↔ microcontroller** | USB serial NDJSON with sequence numbers, deadlines and heartbeat ([serial-protocol.md](docs/serial-protocol.md)) | USB serial link to the Uno (outlined in HARDWARE-ASSESSMENT) | Track A's protocol is more complete and could be reused with either board. |
 | **Drive** | 4WD mentioned in the thesis | 2-wheel differential drive + caster (what the chassis actually is) | The thesis should match the real chassis. |
 
 **Shared rules both tracks agree on:**
@@ -195,11 +196,11 @@ Still to settle:
 
 ## What's next
 
-1. Check the **[CONFIRM]** items on the real parts (HARDWARE-ASSESSMENT), then choose the microcontroller.
-2. Finish downloading the datasets and train the first real classifier.
-3. Create the Supabase project and deploy `dashboard/` to Vercel ([steps](dashboard/README.md)).
-4. Wire and test the rover on a floor course. Only then connect it to the dashboard.
-5. Give the rover its farm key (dashboard → Settings → Rover key) and point it at the online dashboard.
+1. Check the **[CONFIRM]** items on the real parts (HARDWARE-ASSESSMENT).
+2. Wire the Uno and run its bench checks ([firmware/uno](firmware/uno/README.md)), then set `STATION_COUNT` and `HARDWARE_READY`.
+3. Test the rover on a floor course. Only then connect it to the dashboard.
+4. Copy the trained model to the Pi, give the rover its farm key (dashboard → Settings → Rover key) and point it at https://hydrorover-ai.vercel.app.
+5. Test the AI on real photos from the rover's camera.
 
 ## Rules for this repo
 
