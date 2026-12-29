@@ -98,9 +98,12 @@ export const obstacle = (s: LiveRover) => (s.connected && s.hasObstacleReading ?
 export const lastSeen = (s: LiveRover) => (s.lastSeenUtc ? `last report ${ago(s.lastSeenUtc)}` : "never connected");
 
 /** Line-follower offset from -2 (far left) to 2 (far right); 0 is centred. */
+/** The rover's IR line array: 3 channels, left = bit 2, centre = bit 1, right = bit 0. */
+export const LINE_CHANNELS = 3;
+/** Where the line is: -1 (under the left sensor) .. +1 (under the right sensor). */
 export function lineOffset(mask: number) {
   let sum = 0, on = 0;
-  for (let i = 0; i < 5; i++) if (mask & (1 << (4 - i))) { sum += i - 2; on++; }
+  for (let i = 0; i < LINE_CHANNELS; i++) if (mask & (1 << (LINE_CHANNELS - 1 - i))) { sum += i - 1; on++; }
   return on === 0 ? 0 : sum / on;
 }
 export function lineLabel(mask: number) {
@@ -108,7 +111,7 @@ export function lineLabel(mask: number) {
   const o = lineOffset(mask);
   return Math.abs(o) < 0.5 ? "Centred on line" : o < 0 ? "Drifting left · correcting" : "Drifting right · correcting";
 }
-export const lineConfidence = (mask: number) => (mask === 0 ? 0 : Math.round(100 - Math.abs(lineOffset(mask)) * 22));
+export const lineConfidence = (mask: number) => (mask === 0 ? 0 : Math.round(100 - Math.abs(lineOffset(mask)) * 45));
 
 /** "Barangay, City" for cards. */
 export const farmPlace = (f: Pick<Farm, "barangay" | "city">) => [f.barangay, f.city].filter((x) => x?.trim()).join(", ");

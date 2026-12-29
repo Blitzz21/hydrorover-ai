@@ -23,10 +23,10 @@ Every statement is tagged:
 | Bluetooth module | **Not used** (Pi 5 has Wi-Fi; Uno is on USB) |
 | Motor driver | Keep the **L298N**. It handles the current; the problem is its voltage drop (§4). |
 | Motor power | **Replace the 4×AA holder** with a 2S Li-ion pack. Keep the AA holder for bench tests only. |
-| Line following | The single IR sensor is **not enough** for reliable steering. **Buy a 5-channel IR line array.** |
+| Line following | The single IR sensor is **not enough** for reliable steering. **The team chose a 3-channel IR line array.** |
 | Stop positions | **Cross-tape markers** on the guide line, detected by the line array |
 | Emergency stop | **Latching mushroom switch** in the motor battery line. It works without any software. |
-| Must-buy items | Pi 5 camera cable (15→22 pin), 5-channel line array, 2S battery + BMS + charger, E-stop switch, fuse, two 5 V buck converters, guide tape (full list in §12) |
+| Must-buy items | Pi 5 camera cable (15→22 pin), 3-channel line array, 2S battery + BMS + charger, E-stop switch, fuse, two 5 V buck converters, guide tape (full list in §12) |
 
 **Biggest blockers today:**
 
@@ -215,14 +215,15 @@ HC-SR04s run on 5 V and their echo outputs are 5 V. **They connect to the Uno di
 
 - One sensor can only say **"on the line" or "off the line"**. When it goes off, it **cannot tell whether the rover drifted left or right**.
 - The only one-sensor method is **edge following**: zig-zag along one edge of the tape. It wobbles, is slow, and loses the line on curves. It also **cannot detect stop markers** without confusing them with the line.
-- **Buy one 5-channel IR line-tracking array.** It also fits the dashboard exactly: the dashboard already reads `lineSensors` as a **5-bit mask** (leftmost sensor = bit 4) **[VERIFIED]**. The absolute minimum is 3 channels.
+- **The team chose a 3-channel IR line-tracking array** (left, centre, right), the minimum for proper line following. The dashboard reads `lineSensors` as a **3-bit mask** (left sensor = bit 2). A 5-channel array would steer more smoothly on curves, but 3 is enough for straight tray rows.
 
-### 6.3 Algorithm with a 5-channel array [PROPOSED]
+### 6.3 Algorithm with the 3-channel array [PROPOSED]
 
-- Position error from the sensor weights `−2, −1, 0, +1, +2` (averaged over the sensors that see the line).
+- Position error from the sensor weights `−1, 0, +1` (averaged over the sensors that see the line): left only = −1, left + centre = −0.5, centre = 0, centre + right = +0.5, right only = +1.
 - **PD control** (proportional + derivative) on that error adjusts the left/right wheel speeds. Tune Kp first, then Kd.
 - **Line lost** (no sensor sees the line) for >300 ms → stop and report `line lost`. Recovery: one slow, limited sweep (±15°). If the line is still not found, stay stopped and send an alert. No open-ended searching.
-- **Stop marker** = a tape strip across the line: **all 5 sensors see the line for ≥50 ms** → stop and count the stop.
+- **Stop marker** = a tape strip across the line: **all 3 sensors see the line for ≥50 ms** → stop and count the stop.
+- **Keep markers on straight sections.** On a sharp curve all 3 sensors can briefly see tape at once, which would look like a marker. Make the guide tape at least as wide as one sensor's spacing and no wider than two, so normal driving never covers all 3.
 
 ### 6.4 How the rover knows where the stops are [PROPOSED]
 
@@ -230,7 +231,7 @@ The IR sensor **cannot** measure distance, and it cannot recognise individual le
 
 - Put **cross-tape markers** on the guide line at each scanning position, centred on the lettuce. The rover counts markers. This needs **no extra hardware** beyond the line array, and the stop positions stay fixed physically.
 - The dashboard's `spacingCm` setting then becomes informational. The tape sets the real spacing.
-- Optional later: **wheel encoders**, if the chassis motors have encoder discs. They give `speedMps` for the dashboard and a distance check between markers. The Uno has no free pins for them in the final map (§10.1), so this would need a pin rework.
+- Optional later: **wheel encoders**, if the chassis motors have encoder discs. They give `speedMps` for the dashboard and a distance check between markers. With the 3-channel array, D2 and D3 (the Uno's interrupt pins) are free for them (§10.1).
 
 ### 6.5 Wiring
 
@@ -239,13 +240,11 @@ Typical modules are 5 V with 5 V digital outputs, so they connect directly to th
 | Line array pin | Uno pin |
 |---|---|
 | VCC / GND | 5V / GND |
-| Ch1 (leftmost, bit 4) | D2 |
-| Ch2 (bit 3) | D3 |
-| Ch3 (centre, bit 2) | A2 |
-| Ch4 (bit 1) | A3 |
-| Ch5 (rightmost, bit 0) | A4 |
+| Left (bit 2) | A2 |
+| Centre (bit 1) | A3 |
+| Right (bit 0) | A4 |
 
-**Interim**, with only the single sensor: its output goes to **A2** (centre bit). Line following is limited to bench and edge-following tests.
+This leaves **D2 and D3 free**. They are the Uno's two external-interrupt pins, so they are the right pins for wheel encoders later (§6.4).
 
 ---
 
@@ -419,15 +418,15 @@ Breadboards and jumper wires shake loose on a moving rover. Move the circuit to 
 
 ## 10. Pin maps
 
-### 10.1 Arduino Uno R3: final (with the 5-channel line array)
+### 10.1 Arduino Uno R3: final (with the 3-channel line array)
 
 All 18 usable pins are assigned. D0/D1 are reserved for USB serial. **No conflicts:** PWM is only on D5/D6 (Timer0), and no Servo library is used on the Uno.
 
 | Pin | Connected to | Signal | Dir | Level |
 |---|---|---|---|---|
 | D0 / D1 | USB to Pi 5 | Serial RX/TX, 115200 baud | — | **Do not wire** |
-| D2 | Line array ch1 (leftmost) | Digital | In | 5 V |
-| D3 | Line array ch2 | Digital | In | 5 V |
+| D2 | Free (wheel encoder, left, later) | Interrupt | — | — |
+| D3 | Free (wheel encoder, right, later) | Interrupt | — | — |
 | D4 | L298N IN3 | Right motor direction | Out | 5 V |
 | D5 | L298N ENA | **Left motor PWM** | Out | 5 V PWM |
 | D6 | L298N ENB | **Right motor PWM** | Out | 5 V PWM |
@@ -440,13 +439,13 @@ All 18 usable pins are assigned. D0/D1 are reserved for USB serial. **No conflic
 | D13 | HC-SR04 left ECHO | Echo pulse | In | 5 V (on the R3 the onboard LED is buffered, so this is fine as an input) |
 | A0 | HC-SR04 right TRIG | Trigger (pin used as digital) | Out | 5 V |
 | A1 | HC-SR04 right ECHO | Echo (pin used as digital) | In | 5 V |
-| A2 | Line array ch3 (centre) | Digital | In | 5 V |
-| A3 | Line array ch4 | Digital | In | 5 V |
-| A4 | Line array ch5 (rightmost) | Digital | In | 5 V |
+| A2 | Line array left | Digital | In | 5 V |
+| A3 | Line array centre | Digital | In | 5 V |
+| A4 | Line array right | Digital | In | 5 V |
 | A5 | Motor-pack divider | Battery / E-stop sense | Analog in | 0–4.2 V |
 | 5V / GND | Sensors, L298N logic GND | Power | — | — |
 
-**Bench stage (single IR sensor):** A2 = IR sensor, D3 = joystick button, A3 = joystick X, A4 = joystick Y, D2 spare.
+**Bench stage (before the line array is fitted):** D3 = joystick button, A3 = joystick X, A4 = joystick Y, D2 spare.
 
 ### 10.2 Raspberry Pi 5 (3.3 V GPIO, **not 5 V-tolerant**)
 
@@ -499,7 +498,7 @@ Checked directly against the dashboard code and `docs/ROVER-PROTOCOL.md`. **[VER
 | `status`, `emergencyStop`, `manualMode` | Yes | Pi + Uno |
 | `missionId`, `missionState`, `stopsCompleted`, `stopsTotal`, `currentStop`, `phase`, `phaseSecondsLeft` | Yes | Pi mission logic + marker count |
 | `obstacleCm`, `obstacleDetected`, `blockedSecondsLeft` | Yes | Uno ultrasonics (closest relevant reading) |
-| `lineSensors` (5-bit mask) | Yes | Line array. Interim: bit 2 only. |
+| `lineSensors` (3-bit mask) | Yes | Line array: left = bit 2, centre = bit 1, right = bit 0 |
 | `lastCommandId`, `events` | Yes | Pi |
 
 ### 11.2 Gaps in the current dashboard, to decide later
@@ -529,7 +528,7 @@ POST /api/detections
 | Priority | Item | Why |
 |---|---|---|
 | **Must** | Pi 5 camera cable, **15-pin to 22-pin**, 300–500 mm | The Pi 5 connector doesn't fit the V2's cable (§7.1) |
-| **Must** | **5-channel IR line-tracking array** (3-channel minimum) | Steering and stop markers (§6) |
+| **Must** | **3-channel IR line-tracking array** (team's choice) | Steering and stop markers (§6) |
 | **Must** | 2× 18650 Li-ion cells + **2S holder with BMS** + a proper charger | Motor power (§4.1, §9) |
 | **Must** | **Latching E-stop mushroom switch**, NC, rated ≥5 A DC | Hardware emergency stop (§9.4) |
 | **Must** | Inline fuse holder + fuses (start at 3 A) | Short-circuit protection |

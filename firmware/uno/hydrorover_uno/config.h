@@ -18,7 +18,7 @@
 // 1 if a channel's output is HIGH over the black tape, 0 if it is LOW over the tape. [CONFIRM] with the real module.
 #define LINE_BLACK_IS_HIGH 1
 #define LINE_LOSS_MS 300          // no line for this long -> LINE_LOST (motors already stop on the first lost reading)
-#define MARKER_DEBOUNCE_MS 50     // all 5 channels on tape this long = a stop marker
+#define MARKER_DEBOUNCE_MS 50     // all 3 channels on tape this long = a stop marker
 #define MARKER_CLEAR_MS 100       // must be off the marker this long before the next one counts
 #define DEPART_MAX_MS 1500        // leaving a marker: give up (LINE_LOST) if still on it after this long
 #define SETTLE_MS 250             // wait after stopping at a marker before the scan may start

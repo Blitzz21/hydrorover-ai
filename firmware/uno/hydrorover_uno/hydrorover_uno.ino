@@ -20,7 +20,9 @@
 // ---- Pins (docs/HARDWARE-ASSESSMENT.md §10.1) ---------------------------------------------------------------------
 const uint8_t PIN_ENA = 5, PIN_IN1 = 7, PIN_IN2 = 8;       // left motor
 const uint8_t PIN_ENB = 6, PIN_IN3 = 4, PIN_IN4 = 12;      // right motor
-const uint8_t LINE_PINS[5] = {2, 3, A2, A3, A4};           // leftmost (mask bit 4) .. rightmost (bit 0)
+const uint8_t LINE_PINS[] = {A2, A3, A4};                  // 3-channel IR array: left (mask bit 2), centre, right (bit 0)
+const uint8_t LINE_N = sizeof(LINE_PINS);
+const uint8_t LINE_ALL = (1 << LINE_N) - 1;                 // every channel on tape = a stop marker
 const uint8_t TRIG[3] = {9, 11, A0};                       // front, left, right
 const uint8_t ECHO[3] = {10, 13, A1};
 const uint8_t PIN_BATTERY = A5;
@@ -101,7 +103,7 @@ uint8_t estopCount = 0;
 
 void readSensors(uint32_t now) {
   uint8_t m = 0;
-  for (uint8_t i = 0; i < 5; i++) if ((digitalRead(LINE_PINS[i]) == HIGH) == (LINE_BLACK_IS_HIGH == 1)) m |= 1 << (4 - i);
+  for (uint8_t i = 0; i < LINE_N; i++) if ((digitalRead(LINE_PINS[i]) == HIGH) == (LINE_BLACK_IS_HIGH == 1)) m |= 1 << (LINE_N - 1 - i);
   S.mask = m;
 #if USE_BATTERY_SENSE
   S.batteryV = analogRead(PIN_BATTERY) * (5.0f / 1023.0f) * BATTERY_DIVIDER;
@@ -112,12 +114,13 @@ void readSensors(uint32_t now) {
 #endif
   S.front = rangeCm(0, now); S.left = rangeCm(1, now); S.right = rangeCm(2, now);
 }
-// Line position: -1 (line far left) .. +1 (far right). False when no channel or all 5 see tape (all-black is a marker).
+// Line position: -1 (line far left) .. +1 (far right). False when no channel or every channel sees tape (a marker).
 bool linePosition(uint8_t mask, float& error) {
   uint8_t mass = 0; int8_t weighted = 0;
-  for (uint8_t i = 0; i < 5; i++) if (mask & (1 << (4 - i))) { mass++; weighted += (int8_t)i - 2; }
-  if (mass == 0 || mass == 5) return false;
-  error = (float)weighted / 2.0f / mass;
+  const int8_t mid = (LINE_N - 1) / 2;
+  for (uint8_t i = 0; i < LINE_N; i++) if (mask & (1 << (LINE_N - 1 - i))) { mass++; weighted += (int8_t)i - mid; }
+  if (mass == 0 || mass == LINE_N) return false;
+  error = (float)weighted / mid / mass;
   return true;
 }
 bool obstacleClear(int margin) {
@@ -169,14 +172,14 @@ bool fresh(uint32_t now) { return heartbeatSeen && now - heartbeatAt < HEARTBEAT
 // Safe to move: no E-stop, path clear, on the line (or on a marker when leaving one), Pi alive.
 bool safe(uint32_t now, bool markerOk) {
   float e;
-  return !S.estop && obstacleClear(0) && (linePosition(S.mask, e) || (markerOk && S.mask == 0x1F)) && fresh(now);
+  return !S.estop && obstacleClear(0) && (linePosition(S.mask, e) || (markerOk && S.mask == LINE_ALL)) && fresh(now);
 }
 void beginDeparture(uint32_t now) { departing = true; departSince = now; }
 void resetMarkers() { markerCandidate = false; markerArmed = true; markerClearing = false; }
 
 // Debounced stop marker: true once per marker. Markers are identical tape strips, so the rover counts them.
 bool markerDetected(uint32_t now) {
-  if (S.mask != 0x1F) {
+  if (S.mask != LINE_ALL) {
     markerCandidate = false;
     if (!markerClearing) { markerClearSince = now; markerClearing = true; }
     if (now - markerClearSince >= MARKER_CLEAR_MS) markerArmed = true;
@@ -218,7 +221,7 @@ void tick(uint32_t now) {
   if (!obstacleClear(0)) { resumeTo = LINE_FOLLOWING; enter(OBSTACLE_STOP); return; }   // only while moving
 
   if (departing) {                                       // drive straight off the marker we stopped on
-    if (S.mask == 0x1F) {
+    if (S.mask == LINE_ALL) {
       if (now - departSince > DEPART_MAX_MS) { enter(LINE_LOST); return; }
       drive = {baseSpeed, baseSpeed, true}; return;
     }
@@ -428,7 +431,7 @@ void printCommon(Print& p, bool full) {
   if (!full) return;
   p.print(F(",\"line_calibrated\":true,\"obstacle_valid\":")); p.print(S.front >= 0 ? F("true") : F("false"));
   p.print(F(",\"emergency_stop_input\":")); p.print(S.estop ? F("true") : F("false"));
-  p.print(F(",\"marker_id\":")); p.print(S.mask == 0x1F ? nextStation + 1 : 0);
+  p.print(F(",\"marker_id\":")); p.print(S.mask == LINE_ALL ? nextStation + 1 : 0);
   p.print(F(",\"obstacle_m\":")); printCm(p, S.front);
   p.print(F(",\"line_error\":")); if (onLine) p.print(e, 2); else p.print(F("null"));
   p.print(F(",\"motor_left\":")); p.print(drive.enabled ? drive.left : 0.0f, 2);
@@ -491,7 +494,7 @@ void setup() {
   // Motors off before anything else (the 10 kΩ pull-downs on ENA/ENB cover the reset itself).
   pinMode(PIN_ENA, OUTPUT); pinMode(PIN_ENB, OUTPUT); digitalWrite(PIN_ENA, LOW); digitalWrite(PIN_ENB, LOW);
   pinMode(PIN_IN1, OUTPUT); pinMode(PIN_IN2, OUTPUT); pinMode(PIN_IN3, OUTPUT); pinMode(PIN_IN4, OUTPUT);
-  for (uint8_t i = 0; i < 5; i++) pinMode(LINE_PINS[i], INPUT);
+  for (uint8_t i = 0; i < LINE_N; i++) pinMode(LINE_PINS[i], INPUT);
   for (uint8_t i = 0; i < 3; i++) { pinMode(TRIG[i], OUTPUT); digitalWrite(TRIG[i], LOW); pinMode(ECHO[i], INPUT); }
   PCICR |= _BV(PCIE0) | _BV(PCIE1);
   PCMSK0 |= _BV(PCINT2) | _BV(PCINT5);

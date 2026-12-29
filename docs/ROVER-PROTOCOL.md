@@ -31,7 +31,7 @@ Send about once a second (no slower than every 3 s). Every field is optional: se
   "phase": "Checking left lettuce", "phaseSecondsLeft": 3,
 
   "obstacleCm": 140, "obstacleDetected": false, "blockedSecondsLeft": null,
-  "lineSensors": 14,
+  "lineSensors": 2,
 
   "lastCommandId": 1734400000123,
   "events": [ { "title": "Docked", "message": "Charging", "severity": "Info" } ],
@@ -44,7 +44,7 @@ Send about once a second (no slower than every 3 s). Every field is optional: se
 |---|---|
 | `status` | `idle`, `moving` or `scanning` |
 | `missionState` | `running`, `paused`, `blocked` (paused because the path is blocked, which raises an alert), `completed` or `stopped` |
-| `lineSensors` | 5-bit mask of the line sensors, leftmost sensor = bit 4 (`0b01110` = 14 = centred) |
+| `lineSensors` | 3-bit mask of the 3-channel line array: left = bit 2, centre = bit 1, right = bit 0 (`0b010` = 2 = centred, `0b111` = 7 = on a stop marker) |
 | `lastCommandId` | id of the newest command the rover has carried out (see below) |
 | `events` | optional log lines for the dashboard. `severity`: `Info`, `Warning` or `Critical` (Critical also raises an alert). |
 | `link` | how this report is travelling: `wifi` or `cellular` (mobile data). Shown on the dashboard as Wi-Fi / Data. |

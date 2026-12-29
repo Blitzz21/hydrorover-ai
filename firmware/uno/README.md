@@ -6,7 +6,7 @@ Raspberry Pi 5 does the camera, AI, mission plan and dashboard link (docs/HARDWA
 | The Uno does | The Pi does |
 |---|---|
 | Both motors through the L298N (forward only, speed ramp, instant stop) | Camera, servo, AI, photos |
-| Line following with the 5-channel IR array (PID) | Mission plan: which stops, which sides, camera time |
+| Line following with the 3-channel IR array (PID) | Mission plan: which stops, which sides, camera time |
 | Counting the cross-tape stop markers | Talking to the dashboard |
 | Stopping for obstacles (3× HC-SR04) | GPS, LCD, LEDs |
 | Motor battery voltage and E-stop sense (A5) | |
@@ -48,13 +48,13 @@ Do these in order before `HARDWARE_READY 1`. Keep a hand on the E-stop switch.
 2. **E-stop.** Press the mushroom switch: status shows `"state":"EMERGENCY_STOP"` and `battery_v` near 0. Release it:
    the state stays `EMERGENCY_STOP` until the Uno restarts.
 3. **Battery reading.** `battery_v` in the status should match a multimeter on the motor pack (±0.2 V).
-4. **Line array.** Move tape under each channel: `line_mask` shows 16, 8, 4, 2, 1 from left to right. If it shows
-   the opposite (31 with no tape), flip `LINE_BLACK_IS_HIGH`.
+4. **Line array.** Move tape under each channel: `line_mask` shows 4, 2, 1 from left to right. If it shows
+   the opposite (7 with no tape), flip `LINE_BLACK_IS_HIGH`.
 5. **Ultrasonic.** Hold a hand in front of each sensor: `obstacle_m`, `obstacle_left_m`, `obstacle_right_m` drop.
 6. **Directions.** Start a mission from the Pi with the line under the centre channel: both wheels turn forward. If
    one turns backwards, swap that motor's two wires (don't change the code).
 7. **Steering.** Move the tape left: the left wheel slows. Move it right: the right wheel slows.
-8. **Stops.** Put tape under all 5 channels: the wheels stop and the status shows `WAITING_FOR_SCAN` with `S1`.
+8. **Stops.** Put tape under all 3 channels: the wheels stop and the status shows `WAITING_FOR_SCAN` with `S1`.
 9. **Safety stops.** Each of these must stop the wheels: a hand in front, lifting the line away, unplugging the Pi's
    USB (within 1 s).
 
@@ -65,7 +65,8 @@ line every 250 ms.
 
 - **States** match the protocol: `IDLE`, `LINE_FOLLOWING`, `STATION_REACHED`, `WAITING_FOR_SCAN`, `PAUSED`,
   `OBSTACLE_STOP`, `LINE_LOST`, `MISSION_COMPLETE`, `FAULT`, `EMERGENCY_STOP`.
-- **Stops:** all 5 channels on tape for 50 ms = a marker. Markers are identical, so the Uno counts them (`S1`, `S2`…).
+- **Stops:** all 3 channels on tape for 50 ms = a marker. Put markers on straight sections: on a sharp curve all 3
+  can see tape for a moment. Markers are identical, so the Uno counts them (`S1`, `S2`…).
   After `CONTINUE` it drives straight off the marker (up to 1.5 s) and then follows the line again.
 - **Obstacles** stop the rover only while it is moving. Resuming needs the path clear (3 cm extra) for 1 s. The Pi
   waits `obstacleWaitSeconds`, then resumes or reports the mission as blocked.

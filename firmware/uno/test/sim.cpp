@@ -1,7 +1,7 @@
 // Runs the real Uno sketch on a PC with simulated pins, echoes, battery and serial port. Driven by test_uno.py.
 // Input lines (stdin):
 //   RUN <ms>              advance time, calling loop() every millisecond
-//   LINE <mask>           line array, bit 4 = leftmost channel, 1 = on tape
+//   LINE <mask>           line array, bit 2 = left channel, bit 0 = right, 1 = on tape
 //   DIST <f> <l> <r>      ultrasonic distances in cm, -1 = no echo
 //   BATT <volts>          motor pack voltage (before the 10k/10k divider)
 //   SEND <text>           bytes the Pi sends (a newline is added)
@@ -37,7 +37,7 @@ void on_digital_write(uint8_t pin, int value) {
     }
 }
 void set_line(int mask) {
-  for (int i = 0; i < 5; i++) pin_in[LINE_PINS[i]] = (mask >> (4 - i)) & 1 ? (LINE_BLACK_IS_HIGH ? HIGH : LOW)
+  for (int i = 0; i < LINE_N; i++) pin_in[LINE_PINS[i]] = (mask >> (LINE_N - 1 - i)) & 1 ? (LINE_BLACK_IS_HIGH ? HIGH : LOW)
                                                                           : (LINE_BLACK_IS_HIGH ? LOW : HIGH);
 }
 void set_battery(float v) { analog_in[A5] = (int)(v / BATTERY_DIVIDER / 5.0f * 1023.0f + 0.5f); }
@@ -62,7 +62,7 @@ void flush() {
 }
 
 int main() {
-  sim::set_line(0b00100);
+  sim::set_line(0b010);              // centred on the line
   sim::set_battery(7.4f);
   setup();
   sim::flush();

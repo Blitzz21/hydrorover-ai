@@ -221,9 +221,9 @@ export default function ControlPage() {
           {S.connected && S.hasLineSensors ? (
             <>
               <div className="line-sensors">
-                {[0, 1, 2, 3, 4].map((i) => <span key={i} className={(S.lineSensorMask & (1 << (4 - i))) !== 0 ? "sensor-on" : ""}></span>)}
+                {[0, 1, 2].map((i) => <span key={i} className={(S.lineSensorMask & (1 << (2 - i))) !== 0 ? "sensor-on" : ""}></span>)}
               </div>
-              <div className="progress-head"><b>Line tracking</b><span>{Ui.lineLabel(S.lineSensorMask)} · {bitCount(S.lineSensorMask)}/5 sensors on line</span></div>
+              <div className="progress-head"><b>Line tracking</b><span>{Ui.lineLabel(S.lineSensorMask)} · {bitCount(S.lineSensorMask)}/{Ui.LINE_CHANNELS} sensors on line</span></div>
               <div className="progress-track"><div className="progress-fill" style={{ width: `${Ui.lineConfidence(S.lineSensorMask)}%` }}></div></div>
             </>
           ) : (

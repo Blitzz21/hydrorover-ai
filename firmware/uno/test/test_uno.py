@@ -135,13 +135,16 @@ def test_all():
     r.run(200)
     l, rr = r.pwm()
     assert l > 0 and rr > 0 and r.status["motors_enabled"], "moving on the line"
-    r.step(f"LINE {0b01000}"); r.run(200)
+    r.step(f"LINE {0b110}"); r.run(200)
     l, rr = r.pwm()
     assert l < rr, "line to the left: the left wheel slows"
-    r.step(f"LINE {0b00100}"); r.run(200)
+    r.step(f"LINE {0b011}"); r.run(200)
+    l, rr = r.pwm()
+    assert rr < l, "line to the right: the right wheel slows"
+    r.step(f"LINE {0b010}"); r.run(200)
 
     for n in range(1, STATIONS + 1):
-        r.step(f"LINE {0b11111}"); r.run(400)
+        r.step(f"LINE {0b111}"); r.run(400)
         s = r.latest_status()
         assert s["state"] == "WAITING_FOR_SCAN" and s["event"] == "STATION_REACHED", s["state"]
         assert s["station_id"] == f"S{n}" and s["visit"] == n and r.pwm() == (0, 0)
@@ -151,11 +154,11 @@ def test_all():
         if n < STATIONS:
             r.run(200)
             assert r.pwm()[0] > 0, "drives straight off the marker"
-            r.step(f"LINE {0b00100}"); r.run(400)
+            r.step(f"LINE {0b010}"); r.run(400)
     assert r.latest_status()["state"] == "MISSION_COMPLETE" and r.pwm() == (0, 0)
 
     # ---- obstacle, line lost, lost Pi, E-stop ----
-    r.step(f"LINE {0b00100}")
+    r.step(f"LINE {0b010}")
     r.run(200)
     ack = r.command("START_MISSION", mission_id="m2"); assert ack["ok"], ack["code"]
     r.run(200)
@@ -174,7 +177,7 @@ def test_all():
     assert r.latest_status()["state"] == "LINE_LOST"
     assert r.command("STOP_MISSION", mission_id="m2")["ok"]
 
-    r.step(f"LINE {0b00100}"); r.run(200)
+    r.step(f"LINE {0b010}"); r.run(200)
     assert r.command("START_MISSION", mission_id="m3")["ok"]
     r.run(200)
     r.step("RUN 1300")                               # the Pi goes silent

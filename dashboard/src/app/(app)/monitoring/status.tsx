@@ -29,7 +29,7 @@ export function StatusPanels() {
       : { name: "Phone camera", state: "OK", detail: "Overhead stream configured" },
     !S.connected || !S.hasLineSensors
       ? { name: "Line sensors", state: "Warning", detail: "No data" }
-      : { name: "Line sensors", state: on === 0 ? "Fault" : "OK", detail: `5-channel · ${Ui.lineLabel(S.lineSensorMask)}` },
+      : { name: "Line sensors", state: on === 0 ? "Fault" : "OK", detail: `3-channel · ${Ui.lineLabel(S.lineSensorMask)}` },
     !S.connected || !S.hasObstacleReading
       ? { name: "Ultrasonic", state: "Warning", detail: obstacleCheck ? "No data" : "No data · blocker check off" }
       : !obstacleCheck

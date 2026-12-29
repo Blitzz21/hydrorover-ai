@@ -208,7 +208,7 @@ export async function receiveTelemetry(farmId: string, t: Telemetry): Promise<Co
   const ob = num(t.obstacleCm); if (ob !== undefined) { s.obstacleDistanceCm = Math.max(0, ob); s.hasObstacleReading = true; }
   const od = bool(t.obstacleDetected); if (od !== undefined) s.obstacleDetected = od;
   const bl = int(t.blockedSecondsLeft); if (bl !== undefined) s.blockedSecondsLeft = Math.max(0, bl);
-  const ls = int(t.lineSensors); if (ls !== undefined) { s.lineSensorMask = ls & 0b11111; s.hasLineSensors = true; }
+  const ls = int(t.lineSensors); if (ls !== undefined) { s.lineSensorMask = ls & 0b111; s.hasLineSensors = true; }
   if (str(t.phase) !== undefined) s.scanPhase = clip(t.phase!, 60);
   const pl = int(t.phaseSecondsLeft); if (pl !== undefined) s.phaseSecondsLeft = Math.max(0, pl);
   if (str(t.currentStop)?.trim()) s.currentStation = clip(t.currentStop!.trim(), 60);
